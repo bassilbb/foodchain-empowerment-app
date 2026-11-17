@@ -44,8 +44,8 @@
         .signature-table td.signature-cell { width: 46%; }
         .signature-table td.signature-spacer { width: 8%; }
         .signature-table tr.signature-content td { height: 56px; }
-        .signature-table tr.signature-labels td { padding-top: 6px; font-size: 9px; color: #6b7280; }
-        .signature-table tr.signature-rule td { height: 18px; }
+        .signature-table tr.signature-labels td { padding-top: 3px; font-size: 9px; color: #6b7280; }
+        .signature-table tr.signature-rule td { height: 6px; }
         .signature-table tr.signature-rule td.signature-rule-line { border-top: 1px solid #9ca3af; }
         .signature-image { display: block; max-height: 50px; max-width: 170px; }
         .signature-date { display: block; font-size: 11px; font-weight: bold; color: #0f172a; }
