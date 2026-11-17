@@ -670,6 +670,7 @@ class ManualInvoiceTest extends TestCase
         $this->assertStringContainsString('Phone: +234 816 801 8123', $pdfHtml);
         $this->assertStringContainsString('Email: foodempower@gmail.com', $pdfHtml);
         $this->assertStringContainsString('data:image/png;base64,', $pdfHtml);
+        $this->assertStringContainsString('signature-rule', $pdfHtml);
 
         $signed = URL::temporarySignedRoute(
             'manual-invoices.public.show',

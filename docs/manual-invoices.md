@@ -100,8 +100,9 @@ Branding and contact details are centralised in `App\Support\InvoiceBranding`:
 
 Every generated document — downloadable PDF, print view, customer HTML page and
 admin detail preview — carries the authorised signature and the invoice date in
-the signature block at the bottom. The signature and date sit in a fixed-height
-content row above a separate rule row, so both underlines align:
+the signature block at the bottom. The signature artwork and printed date sit
+above the `Authorised signature` / `Date` labels, followed by a blank ruled line
+for each so both underlines align:
 
 - Signature asset: `resources/images/manual-invoice-signature.png`.
 - It is loaded through `App\Support\InvoiceSignature::dataUri()` and embedded as

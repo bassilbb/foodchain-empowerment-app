@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>{{ config('app.name', 'Foodchain Enterprices Limited') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ site_favicon() ?? '/favicon.svg' }}">
     <link rel="icon" type="image/x-icon" href="{{ site_favicon() ?? '/favicon.ico' }}">
     <link rel="apple-touch-icon" href="{{ site_favicon() ?? '/favicon.svg' }}">

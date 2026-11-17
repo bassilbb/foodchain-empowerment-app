@@ -48,7 +48,8 @@
     .mi-sign-art { height:56px; display:flex; align-items:flex-end; }
     .mi-sign-art img { display:block; max-height:52px; max-width:180px; }
     .mi-signed-date { font-size:13px; font-weight:700; color:#0f172a; padding-bottom:2px; }
-    .mi-sign-label { border-top:1px solid #94a3b8; padding-top:8px; font-size:12px; color:#64748b; }
+    .mi-sign-label { padding-top:6px; font-size:12px; color:#64748b; }
+    .mi-sign-rule { border-top:1px solid #94a3b8; height:18px; margin-top:4px; }
     .mi-action-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
     .mi-pay-table { width:100%; border-collapse:collapse; }
     .mi-pay-table th { font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; text-align:left; padding:8px; border-bottom:1px solid #e2e8f0; }
@@ -231,12 +232,14 @@
                 @endif
             </div>
             <div class="mi-sign-label">Authorised signature</div>
+            <div class="mi-sign-rule"></div>
         </div>
         <div class="mi-sign-cell">
             <div class="mi-sign-art">
                 <span class="mi-signed-date">{{ $signatureDate?->format('d M Y') }}</span>
             </div>
             <div class="mi-sign-label">Date</div>
+            <div class="mi-sign-rule"></div>
         </div>
     </div>
 </div>

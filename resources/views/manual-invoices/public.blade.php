@@ -56,7 +56,8 @@
         .sign-art { height: 56px; display: flex; align-items: flex-end; }
         .sign-art img { display: block; max-height: 52px; max-width: 180px; }
         .sign-art .signed-date { font-size: 14px; font-weight: 700; color: #0f172a; padding-bottom: 2px; }
-        .sign-label { border-top: 1px solid #94a3b8; padding-top: 8px; font-size: 12px; color: #64748b; }
+        .sign-label { padding-top: 6px; font-size: 12px; color: #64748b; }
+        .sign-rule { border-top: 1px solid #94a3b8; height: 18px; margin-top: 4px; }
         .foot { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 18px; }
         @media (max-width: 640px) {
             .doc { padding: 20px 16px; }
@@ -218,12 +219,14 @@
                     @endif
                 </div>
                 <div class="sign-label">Authorised signature</div>
+                <div class="sign-rule"></div>
             </div>
             <div class="sign-cell">
                 <div class="sign-art">
                     <span class="signed-date">{{ $signatureDate?->format('d M Y') }}</span>
                 </div>
                 <div class="sign-label">Date</div>
+                <div class="sign-rule"></div>
             </div>
         </div>
     </div>

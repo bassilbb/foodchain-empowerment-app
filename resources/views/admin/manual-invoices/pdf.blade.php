@@ -42,7 +42,8 @@
         .signature-table { width: 100%; border-collapse: collapse; margin-top: 34px; table-layout: fixed; }
         .signature-table td { width: 50%; padding-right: 24px; }
         .signature-table tr.signature-content td { height: 56px; vertical-align: bottom; }
-        .signature-table tr.signature-labels td { border-top: 1px solid #9ca3af; padding-top: 5px; font-size: 9px; color: #6b7280; }
+        .signature-table tr.signature-labels td { padding-top: 6px; font-size: 9px; color: #6b7280; }
+        .signature-table tr.signature-rule td { border-top: 1px solid #9ca3af; height: 18px; }
         .signature-image { display: block; max-height: 50px; max-width: 170px; }
         .signature-date { display: block; font-size: 11px; font-weight: bold; color: #0f172a; }
         .footer { position: fixed; left: 32px; right: 32px; bottom: 18px; border-top: 1px solid #e5e7eb; padding-top: 6px; font-size: 8px; color: #9ca3af; }
@@ -227,6 +228,10 @@
         <tr class="signature-labels">
             <td>Authorised signature</td>
             <td>Date</td>
+        </tr>
+        <tr class="signature-rule">
+            <td></td>
+            <td></td>
         </tr>
     </table>
 
