@@ -641,17 +641,29 @@ class ManualInvoiceTest extends TestCase
             ['token' => $invoice->public_token],
         );
 
-        $this->get($url)
+        $publicHtml = $this->get($url)
             ->assertOk()
             ->assertSee('Authorised signature')
             ->assertSee('15 Jan 2026')
-            ->assertSee('data:image/png;base64,', false);
+            ->assertSee('data:image/png;base64,', false)
+            ->getContent();
+        $this->assertLessThan(
+            strpos($publicHtml, '>Authorised signature</div>'),
+            strpos($publicHtml, 'class="sign-rule"'),
+            'public signature rule must print before its label',
+        );
 
-        $this->actingAs($this->superAdmin, 'admin')
+        $adminHtml = $this->actingAs($this->superAdmin, 'admin')
             ->get(route('admin.manual-invoices.show', $invoice))
             ->assertOk()
             ->assertSee('data:image/png;base64,', false)
-            ->assertSee('15 Jan 2026');
+            ->assertSee('15 Jan 2026')
+            ->getContent();
+        $this->assertLessThan(
+            strpos($adminHtml, '>Authorised signature</div>'),
+            strpos($adminHtml, 'class="mi-sign-rule"'),
+            'admin signature rule must print before its label',
+        );
     }
 
     public function test_invoice_documents_show_the_company_logo_and_contact_details(): void
@@ -672,6 +684,11 @@ class ManualInvoiceTest extends TestCase
         $this->assertStringContainsString('data:image/png;base64,', $pdfHtml);
         $this->assertStringContainsString('signature-rule', $pdfHtml);
         $this->assertSame(2, substr_count($pdfHtml, 'class="signature-cell signature-rule-line"'));
+        $this->assertLessThan(
+            strpos($pdfHtml, '<td class="signature-cell">Authorised signature</td>'),
+            strpos($pdfHtml, '<tr class="signature-rule">'),
+            'signature rules must print before their labels',
+        );
 
         $signed = URL::temporarySignedRoute(
             'manual-invoices.public.show',

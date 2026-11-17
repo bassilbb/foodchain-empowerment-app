@@ -231,15 +231,15 @@
                     <img src="{{ $signatureData }}" alt="Authorised signature">
                 @endif
             </div>
-            <div class="mi-sign-label">Authorised signature</div>
             <div class="mi-sign-rule"></div>
+            <div class="mi-sign-label">Authorised signature</div>
         </div>
         <div class="mi-sign-cell">
             <div class="mi-sign-art">
                 <span class="mi-signed-date">{{ $signatureDate?->format('d M Y') }}</span>
             </div>
-            <div class="mi-sign-label">Date</div>
             <div class="mi-sign-rule"></div>
+            <div class="mi-sign-label">Date</div>
         </div>
     </div>
 </div>

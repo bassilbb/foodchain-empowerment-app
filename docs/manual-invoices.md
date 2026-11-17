@@ -101,9 +101,9 @@ Branding and contact details are centralised in `App\Support\InvoiceBranding`:
 Every generated document — downloadable PDF, print view, customer HTML page and
 admin detail preview — carries the authorised signature and the invoice date in
 the signature block at the bottom. The signature artwork and printed date sit
-above the `Authorised signature` / `Date` labels, followed by a blank ruled line
-for each. The PDF uses a dedicated spacer column between the two cells, so each
-rule stays directly beneath its own label and the underlines read as
+above the two ruled lines. The `Authorised signature` and `Date` labels print
+**below** their respective lines. The PDF uses a dedicated spacer column between
+the two cells, so the underlines read as
 `__________________    __________________` rather than one continuous rule:
 
 - Signature asset: `resources/images/manual-invoice-signature.png`.

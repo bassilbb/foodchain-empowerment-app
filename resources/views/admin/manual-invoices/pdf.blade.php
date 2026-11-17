@@ -216,7 +216,8 @@
     </table>
 
     {{-- A dedicated spacer column keeps the two underlines separated without indenting
-         either label, so each rule stays directly beneath its own content. --}}
+         either column. The rules print directly beneath the artwork/date, with the
+         labels underneath them. --}}
     <table class="signature-table">
         <tr class="signature-content">
             <td class="signature-cell" valign="bottom">
@@ -229,15 +230,15 @@
                 <div class="signature-date">{{ $signatureDate?->format('d M Y') }}</div>
             </td>
         </tr>
-        <tr class="signature-labels">
-            <td class="signature-cell">Authorised signature</td>
-            <td class="signature-spacer"></td>
-            <td class="signature-cell">Date</td>
-        </tr>
         <tr class="signature-rule">
             <td class="signature-cell signature-rule-line"></td>
             <td class="signature-spacer"></td>
             <td class="signature-cell signature-rule-line"></td>
+        </tr>
+        <tr class="signature-labels">
+            <td class="signature-cell">Authorised signature</td>
+            <td class="signature-spacer"></td>
+            <td class="signature-cell">Date</td>
         </tr>
     </table>
 
