@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ManualInvoice;
 use App\Services\ManualInvoicePdfService;
+use App\Support\InvoiceBranding;
 use App\Support\InvoiceSignature;
 use Illuminate\Http\Request;
 
@@ -25,6 +26,8 @@ class ManualInvoicePublicController extends Controller
         return view('manual-invoices.public', [
             'invoice' => $invoice,
             'banks' => $banks,
+            'logoUrl' => InvoiceBranding::logoUrl(),
+            'company' => InvoiceBranding::companyDetails(),
             'signatureData' => InvoiceSignature::dataUri(),
             'signatureDate' => InvoiceSignature::date($invoice),
         ]);

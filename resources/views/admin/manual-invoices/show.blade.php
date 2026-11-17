@@ -22,6 +22,10 @@
 <style>
     .mi-doc { background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:28px; box-shadow:0 12px 40px -24px rgba(15,23,42,.3); }
     .mi-doc-head { display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; border-bottom:2px solid #0f172a; padding-bottom:18px; margin-bottom:18px; }
+    .mi-brand { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; }
+    .mi-logo { max-height:54px; max-width:160px; }
+    .mi-company-name { font-size:15px; font-weight:800; color:#0f172a; }
+    .mi-company-contact { font-size:12px; color:#64748b; line-height:1.55; margin-top:4px; }
     .mi-doc-title { font-size:26px; font-weight:800; letter-spacing:-.02em; color:#0f172a; margin:0; }
     .mi-doc-sub { font-size:13px; color:#64748b; margin-top:4px; }
     .mi-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:18px; }
@@ -39,10 +43,12 @@
     .mi-block { margin-top:22px; }
     .mi-block h4 { font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin:0 0 8px; }
     .mi-block p, .mi-block li { font-size:13px; color:#475569; line-height:1.6; }
-    .mi-sign { display:flex; justify-content:space-between; gap:24px; margin-top:40px; flex-wrap:wrap; }
-    .mi-sign-box { flex:1; min-width:200px; border-top:1px solid #94a3b8; padding-top:8px; font-size:12px; color:#64748b; }
-    .mi-sign-box img { display:block; max-height:48px; max-width:170px; margin-bottom:6px; }
-    .mi-signed-date { display:block; min-height:38px; font-size:13px; font-weight:700; color:#0f172a; }
+    .mi-sign { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; margin-top:40px; }
+    .mi-sign-cell { min-width:0; }
+    .mi-sign-art { height:56px; display:flex; align-items:flex-end; }
+    .mi-sign-art img { display:block; max-height:52px; max-width:180px; }
+    .mi-signed-date { font-size:13px; font-weight:700; color:#0f172a; padding-bottom:2px; }
+    .mi-sign-label { border-top:1px solid #94a3b8; padding-top:8px; font-size:12px; color:#64748b; }
     .mi-action-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
     .mi-pay-table { width:100%; border-collapse:collapse; }
     .mi-pay-table th { font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; text-align:left; padding:8px; border-bottom:1px solid #e2e8f0; }
@@ -50,7 +56,7 @@
     .mi-log { list-style:none; margin:0; padding:0; }
     .mi-log li { padding:10px 0; border-bottom:1px solid #f1f5f9; font-size:13px; color:#475569; }
     .mi-log time { display:block; font-size:11px; color:#94a3b8; }
-    @media (max-width: 980px) { .mi-two-col { grid-template-columns:1fr; } }
+    @media (max-width: 980px) { .mi-two-col { grid-template-columns:1fr; } .mi-sign { grid-template-columns:1fr; } }
 </style>
 
 <div class="mi-action-bar">
@@ -87,6 +93,20 @@
 <div class="mi-doc">
     <div class="mi-doc-head">
         <div>
+            <div class="mi-brand">
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" class="mi-logo" alt="{{ $company['name'] }}">
+                @endif
+                <div>
+                    <div class="mi-company-name">{{ $company['name'] }}</div>
+                    <div class="mi-company-contact">
+                        {{ $company['address'] }}<br>
+                        @if($company['phone'])Phone: {{ $company['phone'] }}<br>@endif
+                        @if($company['email'])Email: {{ $company['email'] }}<br>@endif
+                        @if($company['website'])Website: {{ $company['website'] }}@endif
+                    </div>
+                </div>
+            </div>
             <h2 class="mi-doc-title">INVOICE</h2>
             <div class="mi-doc-sub">{{ $manualInvoice->invoice_number }}</div>
             <div class="mi-doc-sub" style="margin-top:8px;">Order source: <strong>Manual Invoice</strong> · {{ $manualInvoice->creator?->name ?? '—' }}</div>
@@ -204,15 +224,19 @@
     </div>
 
     <div class="mi-sign">
-        <div class="mi-sign-box">
-            @if($signatureData)
-                <img src="{{ $signatureData }}" alt="Authorised signature">
-            @endif
-            Authorised signature
+        <div class="mi-sign-cell">
+            <div class="mi-sign-art">
+                @if($signatureData)
+                    <img src="{{ $signatureData }}" alt="Authorised signature">
+                @endif
+            </div>
+            <div class="mi-sign-label">Authorised signature</div>
         </div>
-        <div class="mi-sign-box">
-            <span class="mi-signed-date">{{ $signatureDate?->format('d M Y') }}</span>
-            Date
+        <div class="mi-sign-cell">
+            <div class="mi-sign-art">
+                <span class="mi-signed-date">{{ $signatureDate?->format('d M Y') }}</span>
+            </div>
+            <div class="mi-sign-label">Date</div>
         </div>
     </div>
 </div>

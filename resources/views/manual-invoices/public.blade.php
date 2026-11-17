@@ -17,6 +17,10 @@
         .brand { display: flex; align-items: center; gap: 10px; }
         .brand img { max-height: 44px; max-width: 150px; }
         .brand-name { font-size: 17px; font-weight: 800; color: #064e3b; }
+        .doc-brand { display: flex; align-items: flex-start; gap: 14px; }
+        .doc-logo { max-height: 54px; max-width: 160px; }
+        .company-name { font-size: 15px; font-weight: 800; color: #0f172a; }
+        .company-contact { margin-top: 4px; }
         .btn { display: inline-flex; align-items: center; gap: 7px; background: #0f766e; color: #fff; border: none; border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
         .btn.ghost { background: #fff; color: #0f766e; border: 1px solid #99f6e4; }
         .doc { background: #fff; border-radius: 18px; padding: 30px; box-shadow: 0 20px 60px -30px rgba(15,23,42,.45); }
@@ -47,14 +51,17 @@
         .section { margin-top: 24px; }
         .section h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #64748b; margin: 0 0 8px; }
         .section p, .section li { font-size: 13px; color: #475569; line-height: 1.6; }
-        .sign { display: flex; gap: 24px; margin-top: 44px; flex-wrap: wrap; }
-        .sign > div { flex: 1; min-width: 200px; border-top: 1px solid #94a3b8; padding-top: 8px; font-size: 12px; color: #64748b; }
-        .sign img { display: block; max-height: 52px; max-width: 180px; margin-bottom: 6px; }
-        .sign .signed-date { display: block; min-height: 40px; font-size: 14px; font-weight: 700; color: #0f172a; }
+        .sign { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 44px; }
+        .sign-cell { min-width: 0; }
+        .sign-art { height: 56px; display: flex; align-items: flex-end; }
+        .sign-art img { display: block; max-height: 52px; max-width: 180px; }
+        .sign-art .signed-date { font-size: 14px; font-weight: 700; color: #0f172a; padding-bottom: 2px; }
+        .sign-label { border-top: 1px solid #94a3b8; padding-top: 8px; font-size: 12px; color: #64748b; }
         .foot { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 18px; }
         @media (max-width: 640px) {
             .doc { padding: 20px 16px; }
             .doc-title { font-size: 22px; }
+            .sign { grid-template-columns: 1fr; }
             .items th:nth-child(3), .items td:nth-child(3),
             .items th:nth-child(4), .items td:nth-child(4),
             .items th:nth-child(7), .items td:nth-child(7) { display: none; }
@@ -65,10 +72,10 @@
 <div class="wrap">
     <div class="topbar">
         <div class="brand">
-            @if(site_logo())
-                <img src="{{ site_logo() }}" alt="{{ app_name() }}">
+            @if($logoUrl)
+                <img src="{{ $logoUrl }}" alt="{{ $company['name'] }}">
             @else
-                <span class="brand-name">{{ app_name() }}</span>
+                <span class="brand-name">{{ $company['name'] }}</span>
             @endif
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -78,12 +85,24 @@
 
     <div class="doc">
         <div class="doc-head">
-            <div>
-                <h1 class="doc-title">INVOICE</h1>
-                <div class="muted" style="font-weight:600;color:#0f172a;font-size:13px;">{{ $invoice->invoice_number }}</div>
-                <div class="muted">Issued {{ optional($invoice->invoice_date)->format('d M Y') }} · Due {{ optional($invoice->due_date)->format('d M Y') ?? 'on receipt' }}</div>
+            <div class="doc-brand">
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" class="doc-logo" alt="{{ $company['name'] }}">
+                @endif
+                <div>
+                    <div class="company-name">{{ $company['name'] }}</div>
+                    <div class="muted company-contact">
+                        {{ $company['address'] }}<br>
+                        @if($company['phone'])Phone: {{ $company['phone'] }}<br>@endif
+                        @if($company['email'])Email: {{ $company['email'] }}<br>@endif
+                        @if($company['website'])Website: {{ $company['website'] }}@endif
+                    </div>
+                </div>
             </div>
             <div class="right">
+                <h1 class="doc-title" style="margin-top:0;">INVOICE</h1>
+                <div class="muted" style="font-weight:600;color:#0f172a;font-size:13px;">{{ $invoice->invoice_number }}</div>
+                <div class="muted">Issued {{ optional($invoice->invoice_date)->format('d M Y') }} · Due {{ optional($invoice->due_date)->format('d M Y') ?? 'on receipt' }}</div>
                 @php
                     $badge = match ($invoice->effective_status) {
                         'paid' => 'badge-paid',
@@ -93,8 +112,7 @@
                         default => 'badge-unpaid',
                     };
                 @endphp
-                <span class="badge {{ $badge }}">{{ $invoice->status_label }}</span>
-                <div class="muted" style="margin-top:8px;">{{ setting('app_name', 'FoodChain') }}</div>
+                <div style="margin-top:10px;"><span class="badge {{ $badge }}">{{ $invoice->status_label }}</span></div>
             </div>
         </div>
 
@@ -193,21 +211,25 @@
         @endif
 
         <div class="sign">
-            <div>
-                @if($signatureData)
-                    <img src="{{ $signatureData }}" alt="Authorised signature">
-                @endif
-                Authorised signature
+            <div class="sign-cell">
+                <div class="sign-art">
+                    @if($signatureData)
+                        <img src="{{ $signatureData }}" alt="Authorised signature">
+                    @endif
+                </div>
+                <div class="sign-label">Authorised signature</div>
             </div>
-            <div>
-                <span class="signed-date">{{ $signatureDate?->format('d M Y') }}</span>
-                Date
+            <div class="sign-cell">
+                <div class="sign-art">
+                    <span class="signed-date">{{ $signatureDate?->format('d M Y') }}</span>
+                </div>
+                <div class="sign-label">Date</div>
             </div>
         </div>
     </div>
 
     <div class="foot">
-        {{ setting('app_name', 'FoodChain') }} · This secure invoice link expires 30 days after it was generated.
+        {{ $company['name'] }} · This secure invoice link expires 30 days after it was generated.
     </div>
 </div>
 </body>

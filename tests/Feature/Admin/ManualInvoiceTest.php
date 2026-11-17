@@ -654,6 +654,69 @@ class ManualInvoiceTest extends TestCase
             ->assertSee('15 Jan 2026');
     }
 
+    public function test_invoice_documents_show_the_company_logo_and_contact_details(): void
+    {
+        $invoice = $this->createInvoice($this->superAdmin);
+
+        $company = \App\Support\InvoiceBranding::companyDetails();
+        $this->assertSame('+234 816 801 8123', $company['phone']);
+        $this->assertSame('foodempower@gmail.com', $company['email']);
+        $this->assertNotNull(\App\Support\InvoiceBranding::logoDataUri());
+
+        $pdfHtml = view(
+            'admin.manual-invoices.pdf',
+            app(\App\Services\ManualInvoicePdfService::class)->viewData($invoice, collect()),
+        )->render();
+        $this->assertStringContainsString('Phone: +234 816 801 8123', $pdfHtml);
+        $this->assertStringContainsString('Email: foodempower@gmail.com', $pdfHtml);
+        $this->assertStringContainsString('data:image/png;base64,', $pdfHtml);
+
+        $signed = URL::temporarySignedRoute(
+            'manual-invoices.public.show',
+            now()->addDay(),
+            ['token' => $invoice->public_token],
+        );
+
+        $this->get($signed)
+            ->assertOk()
+            ->assertSee('Phone: +234 816 801 8123')
+            ->assertSee('Email: foodempower@gmail.com')
+            ->assertSee('FCCEILOGOr.png');
+
+        $this->actingAs($this->superAdmin, 'admin')
+            ->get(route('admin.manual-invoices.show', $invoice))
+            ->assertOk()
+            ->assertSee('Phone: +234 816 801 8123')
+            ->assertSee('Email: foodempower@gmail.com')
+            ->assertSee('FCCEILOGOr.png');
+    }
+
+    public function test_invoice_branding_falls_back_when_company_contact_settings_are_empty(): void
+    {
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'company_phone'],
+            ['value' => null, 'type' => 'string', 'group' => 'general'],
+        );
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'company_email'],
+            ['value' => null, 'type' => 'string', 'group' => 'general'],
+        );
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'contact_phone'],
+            ['value' => '+234 800 000 0001', 'type' => 'string', 'group' => 'general'],
+        );
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'contact_email'],
+            ['value' => 'hello@example.com', 'type' => 'string', 'group' => 'general'],
+        );
+        \App\Models\Setting::flushMemo();
+
+        $company = \App\Support\InvoiceBranding::companyDetails();
+
+        $this->assertSame('+234 800 000 0001', $company['phone']);
+        $this->assertSame('hello@example.com', $company['email']);
+    }
+
     public function test_email_send_attaches_the_pdf_and_marks_the_invoice_sent(): void
     {
         Mail::fake();

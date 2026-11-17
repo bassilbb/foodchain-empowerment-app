@@ -14,6 +14,7 @@ use App\Models\Marketplace\Product;
 use App\Models\User;
 use App\Services\ManualInvoicePdfService;
 use App\Services\ManualInvoiceService;
+use App\Support\InvoiceBranding;
 use App\Support\InvoiceSignature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -95,11 +96,14 @@ class ManualInvoiceController extends Controller
         $banks = BankAccount::getAllActive();
         $publicUrl = $this->service->publicUrl($manualInvoice);
         $paymentMethods = ManualInvoicePayment::PAYMENT_METHODS;
+        $logoUrl = InvoiceBranding::logoUrl();
+        $company = InvoiceBranding::companyDetails();
         $signatureData = InvoiceSignature::dataUri();
         $signatureDate = InvoiceSignature::date($manualInvoice);
 
         return view('admin.manual-invoices.show', compact(
-            'manualInvoice', 'banks', 'publicUrl', 'paymentMethods', 'signatureData', 'signatureDate'
+            'manualInvoice', 'banks', 'publicUrl', 'paymentMethods',
+            'logoUrl', 'company', 'signatureData', 'signatureDate'
         ));
     }
 

@@ -81,14 +81,27 @@ transaction, formatted `FCM-INV-<year>-000001`.
 
 ## Invoice documents and signature
 
-`ManualInvoicePdfService` renders A4 portraits with DejaVu Sans (for ₦) and
-inlines the configured site logo. It includes company details, invoice meta,
-Bill To, line items, the payment summary, the active bank account(s) from
-`BankAccount::getAllActive()`, terms, payment history and the footer.
+`ManualInvoicePdfService` renders A4 portraits with DejaVu Sans (for ₦). It
+includes the company block, invoice meta, Bill To, line items, the payment
+summary, the active bank account(s) from `BankAccount::getAllActive()`, terms,
+payment history and the footer.
+
+Branding and contact details are centralised in `App\Support\InvoiceBranding`:
+
+- The PDF inlines the logo as a data URI (dompdf cannot fetch app URLs). The
+  customer page and admin preview use `InvoiceBranding::logoUrl()`.
+- The configured `site_logo` is used when it is a genuine custom upload. When it
+  is byte-identical to the bundled white-on-transparent `FCCEILOGO.png`, the
+  dark `FCCEILOGOr.png` is substituted so the logo stays visible on white paper.
+- Phone and email are labelled lines in the company block. `company_phone` /
+  `company_email` take precedence, but empty or `NULL` rows no longer suppress
+  the seeded `contact_phone` / `contact_email` values. A fallback is printed if
+  neither is configured.
 
 Every generated document — downloadable PDF, print view, customer HTML page and
 admin detail preview — carries the authorised signature and the invoice date in
-the signature block at the bottom:
+the signature block at the bottom. The signature and date sit in a fixed-height
+content row above a separate rule row, so both underlines align:
 
 - Signature asset: `resources/images/manual-invoice-signature.png`.
 - It is loaded through `App\Support\InvoiceSignature::dataUri()` and embedded as
@@ -180,10 +193,11 @@ php artisan test tests/Feature/Admin/ManualInvoiceTest.php
 npx playwright test tests/Browser/manual-invoice.spec.js
 ```
 
-The 40 feature tests cover permissions, customer selection/creation, catalogue
+The 42 feature tests cover permissions, customer selection/creation, catalogue
 and manual lines, all charge/discount combinations, numbering, payments and
 reversals, cancellation/deletion rules, duplicate behaviour, overdue derivation,
-PDF/email/WhatsApp/link delivery, the signature block, reporting and marketplace
-separation. The Playwright spec exercises create, validation, live totals,
-payments and PDF download against the throwaway `database/playwright.sqlite`
+PDF/email/WhatsApp/link delivery, logo/contact branding, the signature block,
+reporting and marketplace separation. The Playwright spec exercises create,
+validation, live totals, payments and PDF download against the throwaway
+`database/playwright.sqlite`
 seeded by `BrowserTestSeeder` (never the production database).

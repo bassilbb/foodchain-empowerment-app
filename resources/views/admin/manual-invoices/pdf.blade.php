@@ -39,11 +39,12 @@
         .two-col td:last-child { padding-right: 0; padding-left: 14px; }
         .pay-instructions { font-size: 10px; line-height: 1.55; color: #374151; }
         .terms { font-size: 9px; line-height: 1.55; color: #4b5563; white-space: pre-line; }
-        .signature-table { width: 100%; border-collapse: collapse; margin-top: 34px; }
+        .signature-table { width: 100%; border-collapse: collapse; margin-top: 34px; table-layout: fixed; }
         .signature-table td { width: 50%; padding-right: 24px; }
-        .signature-image { display: block; max-height: 50px; max-width: 170px; margin-bottom: 2px; }
-        .signature-date { display: block; min-height: 36px; font-size: 11px; font-weight: bold; color: #0f172a; }
-        .sign-line { border-top: 1px solid #9ca3af; padding-top: 5px; font-size: 9px; color: #6b7280; }
+        .signature-table tr.signature-content td { height: 56px; vertical-align: bottom; }
+        .signature-table tr.signature-labels td { border-top: 1px solid #9ca3af; padding-top: 5px; font-size: 9px; color: #6b7280; }
+        .signature-image { display: block; max-height: 50px; max-width: 170px; }
+        .signature-date { display: block; font-size: 11px; font-weight: bold; color: #0f172a; }
         .footer { position: fixed; left: 32px; right: 32px; bottom: 18px; border-top: 1px solid #e5e7eb; padding-top: 6px; font-size: 8px; color: #9ca3af; }
         .badge { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 9px; font-weight: bold; }
         .badge-paid { background: #dcfce7; color: #166534; }
@@ -59,15 +60,16 @@
             <td style="width: 60%;">
                 @if($logoData)
                     <img src="{{ $logoData }}" class="logo" alt="{{ $company['name'] }}">
+                    <div class="company-name" style="font-size: 13px; margin-top: 4px;">{{ $company['name'] }}</div>
                 @else
                     <div class="company-name">{{ $company['name'] }}</div>
                 @endif
-                <div class="muted small" style="margin-top: 6px; line-height: 1.5;">
+                <div class="muted small" style="margin-top: 6px; line-height: 1.55;">
                     {{ $company['address'] }}<br>
-                    @if($company['phone']) {{ $company['phone'] }} @endif
-                    @if($company['email']) &nbsp;·&nbsp; {{ $company['email'] }} @endif
-                    @if($company['website'])<br>{{ $company['website'] }}@endif
-                    @if($company['rc_number'])<br>RC: {{ $company['rc_number'] }}@endif
+                    @if($company['phone'])Phone: {{ $company['phone'] }}<br>@endif
+                    @if($company['email'])Email: {{ $company['email'] }}<br>@endif
+                    @if($company['website'])Website: {{ $company['website'] }}<br>@endif
+                    @if($company['rc_number'])RC: {{ $company['rc_number'] }}@endif
                 </div>
             </td>
             <td style="width: 40%;" class="right">
@@ -209,18 +211,22 @@
         </tr>
     </table>
 
+    {{-- Two rows keep the printed date and the signature artwork on the same baseline,
+         so both underlines land at exactly the same height. --}}
     <table class="signature-table">
-        <tr>
-            <td>
+        <tr class="signature-content">
+            <td valign="bottom">
                 @if($signatureData)
                     <img src="{{ $signatureData }}" class="signature-image" alt="Authorised signature">
                 @endif
-                <div class="sign-line">Authorised signature</div>
             </td>
-            <td>
+            <td valign="bottom">
                 <div class="signature-date">{{ $signatureDate?->format('d M Y') }}</div>
-                <div class="sign-line">Date</div>
             </td>
+        </tr>
+        <tr class="signature-labels">
+            <td>Authorised signature</td>
+            <td>Date</td>
         </tr>
     </table>
 
