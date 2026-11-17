@@ -19,6 +19,9 @@ use App\Http\Controllers\Admin\IncidentController;
 use App\Http\Controllers\Admin\InventoryController;
 use App\Http\Controllers\Admin\IssuanceController;
 use App\Http\Controllers\Admin\LocationController;
+use App\Http\Controllers\Admin\ManualInvoiceController;
+use App\Http\Controllers\Admin\ManualInvoicePaymentController;
+use App\Http\Controllers\Admin\ManualInvoiceReportController;
 use App\Http\Controllers\Admin\ManualPaymentController;
 use App\Http\Controllers\Admin\MembershipTierController;
 use App\Http\Controllers\Admin\PackageController;
@@ -74,6 +77,35 @@ Route::middleware(['admin'])->group(function () {
         Route::post('/{user}/upgrade-tier', [UserController::class, 'upgradeTier'])->name('upgrade-tier');
         Route::post('/{user}/update-tier', [UserController::class, 'updateTier'])->name('update-tier');
         Route::get('/export/excel', [UserController::class, 'exportExcel'])->name('export.excel');
+    });
+
+    // --- Manual (offline) invoices ---
+    // Deliberately outside the super_admin/inventory_manager group so a
+    // sales_officer can use it through the granular manual_invoice_*
+    // permissions. These invoices never create marketplace orders.
+    Route::prefix('manual-invoices')->name('admin.manual-invoices.')->group(function () {
+        Route::get('/', [ManualInvoiceController::class, 'index'])->name('index');
+        Route::get('/products', [ManualInvoiceController::class, 'products'])->name('products');
+        Route::get('/create', [ManualInvoiceController::class, 'create'])->name('create');
+        Route::post('/', [ManualInvoiceController::class, 'store'])->name('store');
+        Route::get('/{manualInvoice}', [ManualInvoiceController::class, 'show'])->name('show');
+        Route::get('/{manualInvoice}/edit', [ManualInvoiceController::class, 'edit'])->name('edit');
+        Route::put('/{manualInvoice}', [ManualInvoiceController::class, 'update'])->name('update');
+        Route::delete('/{manualInvoice}', [ManualInvoiceController::class, 'destroy'])->name('destroy');
+        Route::get('/{manualInvoice}/pdf', [ManualInvoiceController::class, 'pdf'])->name('pdf');
+        Route::get('/{manualInvoice}/print', [ManualInvoiceController::class, 'print'])->name('print');
+        Route::post('/{manualInvoice}/send', [ManualInvoiceController::class, 'send'])->name('send');
+        Route::post('/{manualInvoice}/duplicate', [ManualInvoiceController::class, 'duplicate'])->name('duplicate');
+        Route::post('/{manualInvoice}/cancel', [ManualInvoiceController::class, 'cancel'])->name('cancel');
+        Route::post('/{manualInvoice}/payments', [ManualInvoicePaymentController::class, 'store'])->name('payments.store');
+        Route::post('/payments/{payment}/reverse', [ManualInvoicePaymentController::class, 'reverse'])->name('payments.reverse');
+    });
+
+    Route::prefix('manual-invoice-reports')->name('admin.manual-invoice-reports.')->group(function () {
+        Route::get('/', [ManualInvoiceReportController::class, 'index'])->name('index');
+        Route::get('/export/{format}', [ManualInvoiceReportController::class, 'export'])
+            ->whereIn('format', ['csv', 'xlsx', 'pdf'])
+            ->name('export');
     });
 
     // --- Operations (super_admin + inventory_manager) ---

@@ -49,6 +49,15 @@ class AdminPermissionSeeder extends Seeder
             // Marketplace bulk price updates
             ['name' => 'View Bulk Price Uploads', 'slug' => 'view_price_imports', 'module' => 'marketplace'],
             ['name' => 'Manage Bulk Price Uploads', 'slug' => 'manage_price_imports', 'module' => 'marketplace'],
+
+            // Manual (offline) invoices
+            ['name' => 'View Manual Invoices', 'slug' => 'manual_invoice_view', 'module' => 'manual_invoices'],
+            ['name' => 'Create Manual Invoices', 'slug' => 'manual_invoice_create', 'module' => 'manual_invoices'],
+            ['name' => 'Edit Manual Invoices', 'slug' => 'manual_invoice_edit', 'module' => 'manual_invoices'],
+            ['name' => 'Delete Manual Invoices', 'slug' => 'manual_invoice_delete', 'module' => 'manual_invoices'],
+            ['name' => 'Send Manual Invoices', 'slug' => 'manual_invoice_send', 'module' => 'manual_invoices'],
+            ['name' => 'Record Manual Invoice Payments', 'slug' => 'manual_invoice_record_payment', 'module' => 'manual_invoices'],
+            ['name' => 'Cancel Manual Invoices', 'slug' => 'manual_invoice_cancel', 'module' => 'manual_invoices'],
         ];
 
         foreach ($permissions as $permission) {
@@ -83,6 +92,16 @@ class AdminPermissionSeeder extends Seeder
         $supportPerms = ['view_users', 'view_payments', 'view_distributions',
             'view_support_tickets', 'respond_to_tickets', 'view_reports'];
         $this->assignRolePermissions('customer_support', $supportPerms);
+
+        // Sales Officer permissions — offline/manual invoicing only. Price
+        // overrides, line discounts and invoice discounts are deliberately NOT
+        // granted here: they require manual_invoice_edit, which an
+        // administrator can add per user. Delete and cancel stay with
+        // administrators so an issued document is not removed by the officer
+        // who raised it.
+        $salesOfficerPerms = ['manual_invoice_view', 'manual_invoice_create',
+            'manual_invoice_send', 'manual_invoice_record_payment'];
+        $this->assignRolePermissions('sales_officer', $salesOfficerPerms);
     }
 
     private function assignRolePermissions(string $role, array $slugs): void
@@ -90,6 +109,18 @@ class AdminPermissionSeeder extends Seeder
         $permissions = DB::table('admin_permissions')->whereIn('slug', $slugs)->get();
 
         foreach ($permissions as $permission) {
+            // Idempotent: some permissions (e.g. the bulk-price pair) are also
+            // created by their own migration, so a re-run must not collide with
+            // the unique (role, permission_id) index.
+            $exists = DB::table('admin_role_permissions')
+                ->where('role', $role)
+                ->where('permission_id', $permission->id)
+                ->exists();
+
+            if ($exists) {
+                continue;
+            }
+
             DB::table('admin_role_permissions')->insert([
                 'role' => $role,
                 'permission_id' => $permission->id,

@@ -20,7 +20,7 @@ class AdminUserController extends Controller
 
     public function create()
     {
-        $roles = ['super_admin', 'inventory_manager', 'customer_support'];
+        $roles = ['super_admin', 'inventory_manager', 'customer_support', 'sales_officer'];
 
         return view('admin.admin-users.create', compact('roles'));
     }
@@ -32,7 +32,7 @@ class AdminUserController extends Controller
             'email' => 'required|email|unique:admin_users,email',
             'phone' => 'nullable|string|max:20',
             'password' => 'required|string|min:8|confirmed',
-            'role' => 'required|in:super_admin,inventory_manager,customer_support',
+            'role' => 'required|in:super_admin,inventory_manager,customer_support,sales_officer',
         ]);
 
         AdminUser::create([
@@ -56,7 +56,7 @@ class AdminUserController extends Controller
 
     public function edit(AdminUser $adminUser)
     {
-        $roles = ['super_admin', 'inventory_manager', 'customer_support'];
+        $roles = ['super_admin', 'inventory_manager', 'customer_support', 'sales_officer'];
 
         return view('admin.admin-users.edit', compact('adminUser', 'roles'));
     }
@@ -68,7 +68,7 @@ class AdminUserController extends Controller
             'email' => 'required|email|unique:admin_users,email,' . $adminUser->id,
             'phone' => 'nullable|string|max:20',
             'password' => 'nullable|string|min:8|confirmed',
-            'role' => 'required|in:super_admin,inventory_manager,customer_support',
+            'role' => 'required|in:super_admin,inventory_manager,customer_support,sales_officer',
             'is_active' => 'boolean',
         ]);
 

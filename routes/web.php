@@ -21,6 +21,7 @@ use App\Http\Controllers\User\SupportController as UserSupportController;
 use App\Http\Controllers\User\UnionController;
 use App\Http\Controllers\User\VoucherController as UserVoucherController;
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\ManualInvoicePublicController;
 use Illuminate\Support\Facades\Route;
 
 // use App\Http\Controllers\LandingController;
@@ -242,6 +243,13 @@ Route::get('/serve-logo/{path}', function (string $path) {
     }
     abort(404);
 })->where('path', '.*');
+
+// Customer-facing manual invoice. Access is granted only by a signed URL that
+// expires after 30 days; the URL carries a random token, never customer data.
+Route::middleware('signed')->prefix('invoices')->name('manual-invoices.public.')->group(function () {
+    Route::get('/{token}', [ManualInvoicePublicController::class, 'show'])->name('show');
+    Route::get('/{token}/pdf', [ManualInvoicePublicController::class, 'pdf'])->name('pdf');
+});
 
 // Customer marketplace account dashboard
 require __DIR__.'/account.php';

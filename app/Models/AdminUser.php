@@ -76,6 +76,11 @@ class AdminUser extends Authenticatable
         return $this->role === 'customer_support';
     }
 
+    public function isSalesOfficer(): bool
+    {
+        return $this->role === 'sales_officer';
+    }
+
     public function hasPermission(string $permission): bool
     {
         // Super admin has all permissions
