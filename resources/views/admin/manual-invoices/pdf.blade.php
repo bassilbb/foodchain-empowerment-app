@@ -40,13 +40,13 @@
         .pay-instructions { font-size: 10px; line-height: 1.55; color: #374151; }
         .terms { font-size: 9px; line-height: 1.55; color: #4b5563; white-space: pre-line; }
         .signature-table { width: 100%; border-collapse: collapse; margin-top: 34px; table-layout: fixed; }
-        .signature-table td { width: 50%; padding-right: 24px; }
-        .signature-table tr.signature-content td { height: 56px; vertical-align: bottom; }
+        .signature-table td { padding: 0; vertical-align: bottom; }
+        .signature-table td.signature-cell { width: 46%; }
+        .signature-table td.signature-spacer { width: 8%; }
+        .signature-table tr.signature-content td { height: 56px; }
         .signature-table tr.signature-labels td { padding-top: 6px; font-size: 9px; color: #6b7280; }
-        .signature-table tr.signature-rule td { height: 18px; padding-right: 0; border-top: 0; }
-        .signature-table tr.signature-rule td:first-child { padding-right: 32px; }
-        .signature-table tr.signature-rule td:last-child { padding-left: 32px; }
-        .signature-rule-line { border-top: 1px solid #9ca3af; height: 1px; }
+        .signature-table tr.signature-rule td { height: 18px; }
+        .signature-table tr.signature-rule td.signature-rule-line { border-top: 1px solid #9ca3af; }
         .signature-image { display: block; max-height: 50px; max-width: 170px; }
         .signature-date { display: block; font-size: 11px; font-weight: bold; color: #0f172a; }
         .footer { position: fixed; left: 32px; right: 32px; bottom: 18px; border-top: 1px solid #e5e7eb; padding-top: 6px; font-size: 8px; color: #9ca3af; }
@@ -215,26 +215,29 @@
         </tr>
     </table>
 
-    {{-- Two rows keep the printed date and the signature artwork on the same baseline.
-         The rule row uses an inner line in each cell so the underlines stay separate. --}}
+    {{-- A dedicated spacer column keeps the two underlines separated without indenting
+         either label, so each rule stays directly beneath its own content. --}}
     <table class="signature-table">
         <tr class="signature-content">
-            <td valign="bottom">
+            <td class="signature-cell" valign="bottom">
                 @if($signatureData)
                     <img src="{{ $signatureData }}" class="signature-image" alt="Authorised signature">
                 @endif
             </td>
-            <td valign="bottom">
+            <td class="signature-spacer"></td>
+            <td class="signature-cell" valign="bottom">
                 <div class="signature-date">{{ $signatureDate?->format('d M Y') }}</div>
             </td>
         </tr>
         <tr class="signature-labels">
-            <td>Authorised signature</td>
-            <td>Date</td>
+            <td class="signature-cell">Authorised signature</td>
+            <td class="signature-spacer"></td>
+            <td class="signature-cell">Date</td>
         </tr>
         <tr class="signature-rule">
-            <td><div class="signature-rule-line"></div></td>
-            <td><div class="signature-rule-line"></div></td>
+            <td class="signature-cell signature-rule-line"></td>
+            <td class="signature-spacer"></td>
+            <td class="signature-cell signature-rule-line"></td>
         </tr>
     </table>
 

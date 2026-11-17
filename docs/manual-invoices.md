@@ -102,9 +102,9 @@ Every generated document — downloadable PDF, print view, customer HTML page an
 admin detail preview — carries the authorised signature and the invoice date in
 the signature block at the bottom. The signature artwork and printed date sit
 above the `Authorised signature` / `Date` labels, followed by a blank ruled line
-for each. The PDF rule row draws two independent lines with a gap between them,
-so the underlines read as `__________________    __________________` rather than
-one continuous rule:
+for each. The PDF uses a dedicated spacer column between the two cells, so each
+rule stays directly beneath its own label and the underlines read as
+`__________________    __________________` rather than one continuous rule:
 
 - Signature asset: `resources/images/manual-invoice-signature.png`.
 - It is loaded through `App\Support\InvoiceSignature::dataUri()` and embedded as
