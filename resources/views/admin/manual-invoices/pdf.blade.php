@@ -43,7 +43,10 @@
         .signature-table td { width: 50%; padding-right: 24px; }
         .signature-table tr.signature-content td { height: 56px; vertical-align: bottom; }
         .signature-table tr.signature-labels td { padding-top: 6px; font-size: 9px; color: #6b7280; }
-        .signature-table tr.signature-rule td { border-top: 1px solid #9ca3af; height: 18px; }
+        .signature-table tr.signature-rule td { height: 18px; padding-right: 0; border-top: 0; }
+        .signature-table tr.signature-rule td:first-child { padding-right: 32px; }
+        .signature-table tr.signature-rule td:last-child { padding-left: 32px; }
+        .signature-rule-line { border-top: 1px solid #9ca3af; height: 1px; }
         .signature-image { display: block; max-height: 50px; max-width: 170px; }
         .signature-date { display: block; font-size: 11px; font-weight: bold; color: #0f172a; }
         .footer { position: fixed; left: 32px; right: 32px; bottom: 18px; border-top: 1px solid #e5e7eb; padding-top: 6px; font-size: 8px; color: #9ca3af; }
@@ -212,8 +215,8 @@
         </tr>
     </table>
 
-    {{-- Two rows keep the printed date and the signature artwork on the same baseline,
-         so both underlines land at exactly the same height. --}}
+    {{-- Two rows keep the printed date and the signature artwork on the same baseline.
+         The rule row uses an inner line in each cell so the underlines stay separate. --}}
     <table class="signature-table">
         <tr class="signature-content">
             <td valign="bottom">
@@ -230,8 +233,8 @@
             <td>Date</td>
         </tr>
         <tr class="signature-rule">
-            <td></td>
-            <td></td>
+            <td><div class="signature-rule-line"></div></td>
+            <td><div class="signature-rule-line"></div></td>
         </tr>
     </table>
 
