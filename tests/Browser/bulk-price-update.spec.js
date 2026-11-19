@@ -94,9 +94,10 @@ test('a file for one supplier cannot touch another supplier product', async ({ p
   await expect(page.getByText(/another supplier/i).first()).toBeVisible();
   await expect(page.getByText('Invalid Record').first()).toBeVisible();
 
-  // The foreign product keeps its price.
+  // The foreign product keeps its 500 base price; the customer sees the
+  // 5% embedded service charge added to it.
   await page.goto('/shop/product/foreign-item');
-  await expect(page.locator(STORE_PRICE)).toContainText('500.00');
+  await expect(page.locator(STORE_PRICE)).toContainText('525.00');
 });
 
 test('a malformed file is rejected with a readable error', async ({ page }) => {

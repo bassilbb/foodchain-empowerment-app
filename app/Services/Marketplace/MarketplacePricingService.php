@@ -5,6 +5,7 @@ namespace App\Services\Marketplace;
 use App\Models\Marketplace\Product;
 use App\Models\Marketplace\ProductStatePrice;
 use App\Models\NigerianState;
+use App\Services\ServiceCharge\ServiceChargeService;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 
@@ -28,6 +29,10 @@ class MarketplacePricingService
     private static ?array $mapCache = [];
     private static array $nameCache = [];
     private static ?string $currentCache = null;
+
+    public function __construct(private readonly ServiceChargeService $serviceCharge)
+    {
+    }
 
     /**
      * Canonical state name for a user-provided value (handles aliases, codes and slugs).
@@ -170,18 +175,22 @@ class MarketplacePricingService
         $name = $state ? ($this->normalize($state) ?? $this->currentState()) : $this->currentState();
         $map = $this->mapFor($name);
 
-        return array_key_exists($product->id, $map)
+        $effective = array_key_exists($product->id, $map)
             ? (float) $map[$product->id]
             : (float) $product->selling_price;
+
+        // Embed the product-based service charge. The base price is never changed.
+        return round($effective + (float) $this->serviceCharge->chargeFor($product->price), 2);
     }
 
     /**
-     * "Was" price shown struck-through when the state price beats the list price.
+     * "Was" price shown struck-through when a discount/state price beats the
+     * adjusted regular price. Both sides include the same embedded charge.
      */
     public function compareFor(Product $product, ?string $state = null): ?float
     {
         $charge = $this->priceFor($product, $state);
-        $regular = (float) $product->price;
+        $regular = (float) $this->serviceCharge->customerPriceFor($product->price);
 
         return $charge < $regular ? $regular : null;
     }

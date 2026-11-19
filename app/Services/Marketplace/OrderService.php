@@ -8,6 +8,8 @@ use App\Models\Marketplace\OrderItem;
 use App\Models\Marketplace\Product;
 use App\Models\User;
 use App\Services\PaymentService;
+use App\Services\ServiceCharge\ServiceChargeLedgerService;
+use App\Services\ServiceCharge\ServiceChargeService;
 use Illuminate\Support\Facades\DB;
 
 class OrderService
@@ -20,6 +22,8 @@ class OrderService
         private LoyaltyService $loyaltyService,
         private PaymentService $paymentService,
         private MarketplaceNotificationService $notificationService,
+        private ServiceChargeService $serviceCharge,
+        private ServiceChargeLedgerService $serviceChargeLedger,
     ) {
     }
 
@@ -68,9 +72,13 @@ class OrderService
         ]);
 
         $shippingFee = (float) $delivery['delivery_fee'];
-        $serviceChargeRate = ($subtotal >= 500000) ? 0.03 : 0.05;
-        $serviceCharge = round($subtotal * $serviceChargeRate, 2);
-        $total = max(0, $subtotal - $couponDiscount + $shippingFee + $serviceCharge);
+
+        // The per-product charge is already embedded in the prices returned by
+        // CartService/MarketplacePricingService. Keeping these legacy keys at
+        // zero prevents any old template from double-counting it.
+        $serviceChargeRate = 0;
+        $serviceCharge = 0;
+        $total = max(0, $subtotal - $couponDiscount + $shippingFee);
 
         return [
             'success' => true,
@@ -188,7 +196,7 @@ class OrderService
                     $lineTotal = $unitPrice * $item->quantity;
                     $verifiedSubtotal += $lineTotal;
 
-                    OrderItem::create([
+                    $orderItem = OrderItem::create([
                         'order_id' => $order->id,
                         'product_id' => $product->id,
                         'vendor_id' => $product->vendor_id,
@@ -200,6 +208,13 @@ class OrderService
                         'total_price' => $lineTotal,
                         'status' => 'pending',
                     ]);
+
+                    // Snapshot the charge from the product's ORIGINAL price at
+                    // purchase time. Historical rows are never recalculated.
+                    $snapshot = $this->serviceCharge->snapshotFor($product->price);
+                    $snapshot['adjusted_unit_price'] = $this->serviceCharge->decimal($unitPrice);
+                    $snapshot['category_id'] = $product->category_id;
+                    $this->serviceChargeLedger->record($orderItem, $snapshot, $order);
 
                     $product->decrementStock($item->quantity);
 
@@ -214,15 +229,13 @@ class OrderService
                 }
 
                 $verifiedSubtotal = round($verifiedSubtotal, 2);
-                $serviceChargeRate = ($verifiedSubtotal >= 500000) ? 0.03 : 0.05;
-                $serviceCharge = round($verifiedSubtotal * $serviceChargeRate, 2);
-                $total = max(0, $verifiedSubtotal - (float) $checkout['coupon_discount'] + (float) $checkout['shipping_fee'] + $serviceCharge);
+                $total = max(0, $verifiedSubtotal - (float) $checkout['coupon_discount'] + (float) $checkout['shipping_fee']);
 
                 $order->update([
                     'subtotal' => $verifiedSubtotal,
-                    'service_charge_rate' => $serviceChargeRate,
-                    'service_charge' => $serviceCharge,
-                    'service_charge_amount' => $serviceCharge,
+                    'service_charge_rate' => 0,
+                    'service_charge' => 0,
+                    'service_charge_amount' => 0,
                     'total' => $total,
                 ]);
 

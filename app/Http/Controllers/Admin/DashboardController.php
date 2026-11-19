@@ -12,6 +12,7 @@ use App\Models\Marketplace\Product;
 use App\Models\Marketplace\Review;
 use App\Models\Marketplace\Vendor;
 use App\Models\Marketplace\VendorPayout;
+use App\Models\ServiceChargeTransaction;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -26,6 +27,12 @@ class DashboardController extends Controller
         $vendorCount = Vendor::approved()->count();
         $customerCount = Order::distinct('user_id')->count('user_id');
         $avgOrderValue = $orderCount > 0 ? $totalRevenue / $orderCount : 0;
+
+        $serviceChargeRevenue = round(ServiceChargeTransaction::whereIn(
+            'status', ServiceChargeTransaction::GROSS_STATUSES
+        )->get(['total_service_charge', 'refunded_amount'])->sum(
+            fn ($row) => (float) $row->total_service_charge - (float) $row->refunded_amount
+        ), 2);
 
         $salesData = Order::earning()
             ->selectRaw('DATE(created_at) as date, COUNT(*) as orders, SUM(total) as revenue')
@@ -61,7 +68,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'totalRevenue', 'orderCount', 'allOrderCount', 'pendingOrders', 'productCount', 'vendorCount',
-            'customerCount', 'avgOrderValue', 'salesData', 'salesChartData', 'topProducts', 'recentOrders',
+            'customerCount', 'avgOrderValue', 'serviceChargeRevenue', 'salesData', 'salesChartData', 'topProducts', 'recentOrders',
             'lowStockCount', 'pendingReviews', 'pendingVendors', 'openBulkOrders', 'pendingPayouts',
             'statusCounts', 'revenueByStatus', 'recentVendors'
         ));

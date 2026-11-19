@@ -84,9 +84,6 @@
                         <div class="flex justify-between text-emerald-600"><span>Coupon ({{ $order->coupon_code }})</span><span>-₦{{ number_format($order->coupon_discount, 2) }}</span></div>
                     @endif
                     <div class="flex justify-between text-gray-600"><span>Delivery</span><span>₦{{ number_format($order->shipping_fee, 2) }}</span></div>
-                    @if (($order->service_charge ?? 0) > 0)
-                        <div class="flex justify-between text-gray-600"><span>Service Charge ({{ number_format(($order->service_charge_rate ?? 0) * 100, 0) }}%)</span><span>₦{{ number_format($order->service_charge, 2) }}</span></div>
-                    @endif
                     @if ($order->wallet_amount > 0)
                         <div class="flex justify-between text-blue-600"><span>Paid via Wallet</span><span>₦{{ number_format($order->wallet_amount, 2) }}</span></div>
                     @endif

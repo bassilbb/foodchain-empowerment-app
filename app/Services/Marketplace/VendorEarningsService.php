@@ -33,10 +33,20 @@ class VendorEarningsService
     private function payableItems(int $vendorId, ?string $from = null, ?string $to = null)
     {
         return OrderItem::query()
+            // The service charge is embedded in the customer line total but is
+            // platform revenue, never vendor revenue. Subtract the immutable
+            // snapshot so commission is only paid on the original product price.
+            ->leftJoin('service_charge_transactions as sct', 'sct.order_item_id', '=', 'marketplace_order_items.id')
             ->where('marketplace_order_items.vendor_id', $vendorId)
             ->whereIn('marketplace_order_items.status', self::PAYABLE_ITEM_STATUSES)
             ->when($from, fn($q, $from) => $q->whereDate('marketplace_order_items.created_at', '>=', $from))
             ->when($to, fn($q, $to) => $q->whereDate('marketplace_order_items.created_at', '<=', $to));
+    }
+
+    /** Vendor-owned portion of an order item, excluding the embedded platform charge. */
+    private function grossExpression(): string
+    {
+        return 'COALESCE(marketplace_order_items.total_price - COALESCE(sct.total_service_charge, 0), 0)';
     }
 
     /**
@@ -54,9 +64,9 @@ class VendorEarningsService
 
         // One aggregate pass rather than separate queries per figure.
         $aggregate = $this->payableItems($vendor->id, $from, $to)
-            ->selectRaw('COALESCE(SUM(total_price), 0) as gross')
-            ->selectRaw('COALESCE(SUM(quantity), 0) as units')
-            ->selectRaw('COUNT(DISTINCT order_id) as orders')
+            ->selectRaw('COALESCE(SUM('.$this->grossExpression().'), 0) as gross')
+            ->selectRaw('COALESCE(SUM(marketplace_order_items.quantity), 0) as units')
+            ->selectRaw('COUNT(DISTINCT marketplace_order_items.order_id) as orders')
             ->first();
 
         $gross = (float) ($aggregate->gross ?? 0);
@@ -100,9 +110,9 @@ class VendorEarningsService
     {
         $row = $this->payableItems($vendor->id)
             ->whereBetween('marketplace_order_items.created_at', [$from, $to])
-            ->selectRaw('COALESCE(SUM(total_price), 0) as gross')
-            ->selectRaw('COALESCE(SUM(quantity), 0) as units')
-            ->selectRaw('COUNT(DISTINCT order_id) as orders')
+            ->selectRaw('COALESCE(SUM('.$this->grossExpression().'), 0) as gross')
+            ->selectRaw('COALESCE(SUM(marketplace_order_items.quantity), 0) as units')
+            ->selectRaw('COUNT(DISTINCT marketplace_order_items.order_id) as orders')
             ->first();
 
         return [
@@ -122,10 +132,11 @@ class VendorEarningsService
     {
         return $this->payableItems($vendor->id)
             ->whereBetween('marketplace_order_items.created_at', [$from, $to])
-            ->select('marketplace_order_items.created_at', 'marketplace_order_items.total_price')
+            ->select('marketplace_order_items.created_at')
+            ->selectRaw($this->grossExpression().' as net_total')
             ->get()
             ->groupBy(fn($item) => $item->created_at->toDateString())
-            ->map(fn($group, $day) => ['date' => $day, 'total' => (float) $group->sum('total_price')])
+            ->map(fn($group, $day) => ['date' => $day, 'total' => (float) $group->sum('net_total')])
             ->sortKeys()
             ->values()
             ->all();
@@ -143,10 +154,11 @@ class VendorEarningsService
 
         return $this->payableItems($vendor->id)
             ->where('marketplace_order_items.created_at', '>=', $start)
-            ->select('marketplace_order_items.created_at', 'marketplace_order_items.total_price')
+            ->select('marketplace_order_items.created_at')
+            ->selectRaw($this->grossExpression().' as net_total')
             ->get()
             ->groupBy(fn($item) => $item->created_at->format('Y-m'))
-            ->map(fn($group, $period) => ['period' => $period, 'total' => (float) $group->sum('total_price')])
+            ->map(fn($group, $period) => ['period' => $period, 'total' => (float) $group->sum('net_total')])
             ->sortKeys()
             ->values()
             ->all();
@@ -156,10 +168,10 @@ class VendorEarningsService
     public function bestSellers(Vendor $vendor, int $limit = 5, ?string $from = null, ?string $to = null)
     {
         return $this->payableItems($vendor->id, $from, $to)
-            ->select('product_id')
-            ->selectRaw('COALESCE(SUM(quantity), 0) as units')
-            ->selectRaw('COALESCE(SUM(total_price), 0) as revenue')
-            ->groupBy('product_id')
+            ->select('marketplace_order_items.product_id')
+            ->selectRaw('COALESCE(SUM(marketplace_order_items.quantity), 0) as units')
+            ->selectRaw('COALESCE(SUM('.$this->grossExpression().'), 0) as revenue')
+            ->groupBy('marketplace_order_items.product_id')
             ->orderByDesc('units')
             ->limit($limit)
             ->with('product:id,name,slug')

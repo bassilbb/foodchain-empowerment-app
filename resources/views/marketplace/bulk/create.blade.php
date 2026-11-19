@@ -57,7 +57,7 @@
                                 <select name="items[0][product_id]" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500" required>
                                     <option value="">Select product...</option>
                                     @foreach ($products as $product)
-                                        <option value="{{ $product->id }}">{{ $product->name }} - ₦{{ number_format($product->selling_price, 2) }}</option>
+                                        <option value="{{ $product->id }}">{{ $product->name }} - ₦{{ number_format($product->customer_price, 2) }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -87,7 +87,7 @@
 
     @push('scripts')
     <script>
-        const products = @json($products->map(fn($p) => ['id' => $p->id, 'name' => $p->name, 'price' => $p->selling_price]));
+        const products = @json($products->map(fn($p) => ['id' => $p->id, 'name' => $p->name, 'price' => $p->customer_price]));
         let itemIndex = 1;
         function addItemRow() {
             const container = document.getElementById('items-container');

@@ -54,6 +54,13 @@ class SettingsSeeder extends Seeder
             ['key' => 'referral_bonus_amount', 'value' => '1000', 'type' => 'decimal', 'group' => 'general', 'description' => 'Referral bonus amount'],
             ['key' => 'min_referral_for_bonus', 'value' => '3', 'type' => 'integer', 'group' => 'general', 'description' => 'Minimum referrals to earn bonus'],
 
+            // Product Service Charge Settings
+            ['key' => 'service_charge.lower_threshold', 'value' => '500', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Minimum base price that attracts the lower-band service charge'],
+            ['key' => 'service_charge.upper_threshold', 'value' => '50000', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Base price at and above which the higher-band rate applies'],
+            ['key' => 'service_charge.low_rate_percent', 'value' => '0', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Service charge percentage below the lower threshold'],
+            ['key' => 'service_charge.mid_rate_percent', 'value' => '5', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Service charge percentage from the lower threshold up to the upper threshold'],
+            ['key' => 'service_charge.high_rate_percent', 'value' => '3', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Service charge percentage at and above the upper threshold'],
+
             // Voucher Settings
             ['key' => 'voucher_expiry_days', 'value' => '30', 'type' => 'integer', 'group' => 'general', 'description' => 'Voucher expiry days'],
             ['key' => 'min_voucher_amount', 'value' => '1000', 'type' => 'decimal', 'group' => 'general', 'description' => 'Minimum voucher amount'],
@@ -73,12 +80,21 @@ class SettingsSeeder extends Seeder
         ];
 
         foreach ($settings as $setting) {
+            $values = array_merge($setting, [
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            if (str_starts_with($setting['key'], 'service_charge.')) {
+                // Audited admin configuration must never be silently reset by a seed run.
+                DB::table('settings')->insertOrIgnore($values);
+
+                continue;
+            }
+
             DB::table('settings')->updateOrInsert(
                 ['key' => $setting['key']],
-                array_merge($setting, [
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])
+                $values
             );
         }
     }

@@ -57,6 +57,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Service charge revenue recognition follows the order lifecycle.
+        \App\Models\Marketplace\Order::observe(\App\Observers\OrderServiceChargeObserver::class);
+        \App\Models\Marketplace\OrderItem::observe(\App\Observers\OrderItemServiceChargeObserver::class);
+
         // Share the signed-in customer's saved product ids with every product
         // card. Resolved once per request rather than per card, which would be
         // an N+1 across product listings (a 40-item grid issued 40 queries).

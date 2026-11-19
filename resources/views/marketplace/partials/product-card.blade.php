@@ -3,7 +3,7 @@
     $soldOut = $product->stock_quantity <= 0;
     $rating = round($product->average_rating);
     $statePrice = mp_price($product);
-    $regular = (float) $product->price;
+    $regular = (float) (mp_compare($product) ?? mp_price($product, 'Lagos'));
     $comparePrice = $statePrice < $regular ? $regular : null;
     $discount = $comparePrice ? (int) round((($regular - $statePrice) / $regular) * 100) : null;
     $savings = $comparePrice ? $regular - $statePrice : null;

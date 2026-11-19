@@ -92,7 +92,7 @@
                     @php
                         $statePrice = mp_price($product);
                         $comparePrice = mp_compare($product);
-                        $discPct = $comparePrice ? (int) round((((float) $product->price - $statePrice) / (float) $product->price) * 100) : null;
+                        $discPct = $comparePrice ? (int) round((((float) $comparePrice - $statePrice) / (float) $comparePrice) * 100) : null;
                     @endphp
                     <div>
                         <p class="text-[11px] text-gray-400 font-medium mb-0.5 uppercase tracking-[0.12em]">Price in {{ mp_state() }}</p>
@@ -100,7 +100,7 @@
                     </div>
                     @if ($comparePrice)
                         <div>
-                            <p class="text-lg text-gray-400 line-through">₦{{ number_format($product->price, 2) }}</p>
+                            <p class="text-lg text-gray-400 line-through">₦{{ number_format($comparePrice, 2) }}</p>
                             @if ($discPct)
                                 <span class="bg-red-100 text-red-600 text-xs font-bold px-2 py-1 rounded">Save {{ $discPct }}%</span>
                             @endif
@@ -110,7 +110,7 @@
 
                 @if ($product->member_selling_price)
                     <div class="mt-3 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs text-emerald-800">
-                        <span>FoodChain members (optional) pay <strong>₦{{ number_format($product->member_selling_price, 2) }}</strong> on this item. Buying here is free for every registered customer.</span>
+                        <span>FoodChain members (optional) pay <strong>₦{{ number_format($product->member_customer_price, 2) }}</strong> on this item. Buying here is free for every registered customer.</span>
                     </div>
                 @endif
 

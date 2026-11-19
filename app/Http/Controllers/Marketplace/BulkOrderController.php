@@ -84,7 +84,11 @@ class BulkOrderController extends Controller
                 'product_id' => $product->id,
                 'required_quantity' => $item['quantity'],
                 'contributed_quantity' => 0,
-                'unit_price' => $product->selling_price,
+                // Bulk contributions do not create marketplace order items, so
+                // they have no service-charge ledger row. Keep their price on
+                // the original product price rather than collecting an
+                // untracked embedded charge.
+                'unit_price' => $product->price,
             ]);
         }
 

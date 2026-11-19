@@ -32,6 +32,8 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProductPriceImportController;
 use App\Http\Controllers\Admin\TeamMemberController;
 use App\Http\Controllers\Admin\MarketplaceReportController;
+use App\Http\Controllers\Admin\ServiceChargeReportController;
+use App\Http\Controllers\Admin\ServiceChargeSettingsController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\SupportController;
@@ -209,6 +211,7 @@ Route::middleware(['admin'])->group(function () {
             Route::post('/logo/delete', [SettingController::class, 'deleteLogo'])->name('delete-logo');
             Route::post('/favicon', [SettingController::class, 'updateFavicon'])->name('update-favicon');
             Route::post('/favicon/delete', [SettingController::class, 'deleteFavicon'])->name('delete-favicon');
+            Route::post('/service-charge', [ServiceChargeSettingsController::class, 'update'])->name('service-charge.update');
         });
 
         // Payment Settings (method availability + bank transfer account)
@@ -257,6 +260,10 @@ Route::middleware(['admin'])->group(function () {
             Route::get('/products', [MarketplaceReportController::class, 'products'])->name('products');
             Route::get('/vendors', [MarketplaceReportController::class, 'vendors'])->name('vendors');
             Route::get('/payouts', [MarketplaceReportController::class, 'payouts'])->name('payouts');
+            Route::get('/service-charge-revenue', [ServiceChargeReportController::class, 'index'])->name('service-charge-revenue');
+            Route::get('/service-charge-revenue/export/{format}', [ServiceChargeReportController::class, 'export'])
+                ->whereIn('format', ['csv', 'xlsx', 'pdf'])
+                ->name('service-charge-revenue.export');
         });
 
         // Membership Tiers Management

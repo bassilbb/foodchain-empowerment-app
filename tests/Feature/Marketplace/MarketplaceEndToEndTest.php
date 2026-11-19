@@ -106,7 +106,8 @@ class MarketplaceEndToEndTest extends TestCase
         $this->product = $this->createProduct($this->vendor, $category, $brand, 'Premium Rice 5kg', 'premium-rice-5kg', 12000, 20);
         $this->rivalProduct = $this->createProduct($this->rivalVendor, $category, $brand, 'Rival Beans 2kg', 'rival-beans-2kg', 8000, 50);
 
-        // Lagos-specific pricing: every assertion below is based on 11,500.
+        // Lagos-specific pricing: 11,500 plus the 600 embedded charge on the
+        // 12,000 base price gives the 12,100 customer price used below.
         ProductStatePrice::create([
             'product_id' => $this->product->id,
             'state_id' => $this->lagos->id,
@@ -230,7 +231,7 @@ class MarketplaceEndToEndTest extends TestCase
 
         $this->get(route('marketplace.product', ['product' => 'premium-rice-5kg']))
             ->assertOk()
-            ->assertSee('11,500');
+            ->assertSee('12,100');
     }
 
     public function test_an_unknown_state_falls_back_instead_of_breaking_the_shop(): void
@@ -263,7 +264,7 @@ class MarketplaceEndToEndTest extends TestCase
 
         $this->asBuyer()->get(route('marketplace.cart.index'))
             ->assertOk()
-            ->assertViewHas('subtotal', 230000.0);
+            ->assertViewHas('subtotal', 242000.0);
 
         $this->asBuyer()->postJson(route('marketplace.cart.save-for-later'), [
             'product_id' => $this->product->id,
@@ -324,12 +325,12 @@ class MarketplaceEndToEndTest extends TestCase
         $this->asBuyer()->get(route('marketplace.checkout.index', ['delivery_type' => 'home_delivery', 'delivery_state' => 'Lagos']))
             ->assertOk()
             ->assertViewHas('data', function (array $data) {
-                // 2 x 11,500 subtotal, and 1,500 base + (10kg - 5kg) x 200 weight
-                // surcharge for shipping.
-                return $data['subtotal'] === 23000.00
+                // 2 x (11,500 effective price + 600 embedded charge) subtotal,
+                // and 1,500 base + (10kg - 5kg) x 200 weight surcharge for shipping.
+                return $data['subtotal'] === 24200.00
                     && $data['shipping_fee'] === 2500.00
-                    && $data['total'] === 26650.00
-                    && $data['points_to_earn'] === 266;
+                    && $data['total'] === 26700.00
+                    && $data['points_to_earn'] === 267;
             });
 
         $this->asBuyer()->postJson(route('marketplace.checkout.estimate'), [
@@ -366,7 +367,7 @@ class MarketplaceEndToEndTest extends TestCase
 
         $this->asBuyer()->postJson(route('marketplace.checkout.apply-coupon'), ['coupon_code' => 'E2E10'])
             ->assertOk()
-            ->assertJson(['success' => true, 'discount' => 2300.0]);
+            ->assertJson(['success' => true, 'discount' => 2420.0]);
 
         $this->asBuyer()->postJson(route('marketplace.checkout.apply-coupon'), ['coupon_code' => 'NOPE'])
             ->assertOk()
@@ -374,7 +375,7 @@ class MarketplaceEndToEndTest extends TestCase
 
         $this->asBuyer()->get(route('marketplace.checkout.index', ['coupon_code' => 'E2E10', 'delivery_state' => 'Lagos']))
             ->assertOk()
-            ->assertViewHas('data', fn (array $data) => $data['coupon_discount'] === 2300.0);
+            ->assertViewHas('data', fn (array $data) => $data['coupon_discount'] === 2420.0);
 
         $this->asBuyer()->post(route('marketplace.checkout.store'), [
             'payment_method' => 'wallet',
@@ -385,8 +386,8 @@ class MarketplaceEndToEndTest extends TestCase
 
         $order = Order::latest('id')->firstOrFail();
 
-        $this->assertSame(2300.00, (float) $order->coupon_discount);
-        $this->assertSame(24350.00, (float) $order->total);
+        $this->assertSame(2420.00, (float) $order->coupon_discount);
+        $this->assertSame(24280.00, (float) $order->total);
         $this->assertSame(1, (int) $coupon->fresh()->used_count);
     }
 
@@ -424,10 +425,10 @@ class MarketplaceEndToEndTest extends TestCase
 
         $this->assertSame('paid', $order->payment_status);
         $this->assertSame('paid', $order->status);
-        $this->assertSame(26650.00, (float) $order->total);
-        $this->assertEquals(473350.0, (float) $this->buyer->fresh()->wallet_balance);
+        $this->assertSame(26700.00, (float) $order->total);
+        $this->assertEquals(473300.0, (float) $this->buyer->fresh()->wallet_balance);
         $this->assertSame(18, $this->product->fresh()->stock_quantity);
-        $this->assertSame(266, (int) $this->buyer->fresh()->loyalty_points_balance);
+        $this->assertSame(267, (int) $this->buyer->fresh()->loyalty_points_balance);
         $this->assertSame(0, CartItem::where('user_id', $this->buyer->id)->count());
 
         $item = $order->items()->firstOrFail();
@@ -481,7 +482,9 @@ class MarketplaceEndToEndTest extends TestCase
         $this->assertSame('delivered', $item->fresh()->status);
         $this->assertNotNull($order->fresh()->delivered_at);
 
-        // 6. The vendor is paid: 23,000 gross less 10% commission.
+        // 6. The vendor is paid on the original product price only: 23,000
+        // gross less 10% commission. The embedded 1,200 charge is platform
+        // revenue and must not be included in the vendor payout base.
         $this->actingAs($this->vendorUser)->get(route('vendor.payouts.index'))
             ->assertOk()
             ->assertViewHas('summary', function (array $summary) {

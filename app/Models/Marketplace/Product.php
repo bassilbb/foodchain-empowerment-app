@@ -2,6 +2,7 @@
 
 namespace App\Models\Marketplace;
 
+use App\Services\ServiceCharge\ServiceChargeService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -232,6 +233,32 @@ class Product extends Model
         $flashSale = $this->activeFlashSalePrice();
 
         return $flashSale ?? (float) $this->price;
+    }
+
+    /**
+     * Customer-facing price with the product-based service charge embedded.
+     *
+     * The base price remains untouched in the database; this value is derived
+     * on read so imports and price edits never compound the charge.
+     */
+    public function getCustomerPriceAttribute(): float
+    {
+        $charge = app(ServiceChargeService::class)->chargeFor($this->price);
+
+        return round($this->selling_price + (float) $charge, 2);
+    }
+
+    public function getMemberCustomerPriceAttribute(): ?float
+    {
+        $memberPrice = $this->member_selling_price;
+
+        if ($memberPrice === null) {
+            return null;
+        }
+
+        $charge = app(ServiceChargeService::class)->chargeFor($this->price);
+
+        return round($memberPrice + (float) $charge, 2);
     }
 
     public function getDiscountPercentAttribute(): ?int
