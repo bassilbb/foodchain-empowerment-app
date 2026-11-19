@@ -52,28 +52,43 @@ Permissions are seeded by `AdminPermissionSeeder` (idempotent, safe to re-run).
    email, are marked inactive and need no marketplace account. An existing
    phone/email is reused rather than duplicated.
 2. Add catalogue products by name/SKU/barcode. Name, image, SKU, unit and the
-   current `selling_price` are snapshotted onto the invoice line, so later price
-   or catalogue changes never rewrite an issued invoice. Inactive/unavailable
+   customer price (the catalogue `selling_price` with the service charge
+   already embedded) are snapshotted onto the invoice line, so later price or
+   catalogue changes never rewrite an issued invoice. Inactive/unavailable
    products are clearly labelled but can still be invoiced. A line may also be
-   typed in manually when the item is not in the catalogue (requires no product
-   id, but does require a name and price).
+   typed in manually when the item is not in the catalogue; the entered price
+   is treated as the pre-charge base price.
 3. Set quantity and, if permitted, unit price and line discount. The line total
-   is `(unit_price × quantity) − discount`.
-4. Choose a fixed or percentage service charge, a delivery fee and an optional
-   fixed or percentage discount. Percentage charges and discounts are based on
-   the **product subtotal** only.
+   is `(customer_unit_price × quantity) − discount`.
+4. Choose a delivery fee and an optional fixed or percentage discount.
+   Percentage discounts are based on the product subtotal only.
 5. Review the live summary, then **Generate Invoice**.
 
 ### Money rules
 
+The service charge follows the same rule as the marketplace: it is calculated
+from the **original price of one product**, never from the subtotal, and is
+added to the price the customer pays. It is embedded in the unit price and is
+never printed as a separate line or total row.
+
 ```
-subtotal       = Σ line_total
-service charge = fixed value OR round(subtotal × % / 100, 2)
-grand total    = subtotal + service charge + delivery fee − discount
-balance        = grand total − amount paid
+charge per unit     = round(original_unit_price × rate%, 2)
+customer unit price = original_selling_price + charge per unit
+line total          = (customer unit price × quantity) − line discount
+subtotal            = Σ line total
+grand total         = subtotal + delivery fee − invoice discount
+balance             = grand total − amount paid
 ```
 
-All amounts use `decimal(12,2)` columns and are recalculated server-side in
+Rates are `0%` below `₦500`, `5%` from `₦500` to below `₦50,000`, and `3%` at or
+above `₦50,000`, configurable in **Settings → Product Service Charge**. For
+manual lines the operator's entered price is the pre-charge base. The charge is
+never applied to delivery fees or compounded by later imports: the original
+price is stored in `manual_invoice_items.meta.service_charge`, and the legacy
+`service_charge_type`/`value`/`amount` header columns are kept at zero for
+schema compatibility only.
+
+All amounts use `decimal(14,2)` columns and are recalculated server-side in
 `ManualInvoiceService::prepare()`; client totals are only a preview. Discounts
 are capped so a grand total cannot go negative. Invoice numbers come from a
 `manual_invoice_sequences` row updated with `lockForUpdate()` inside a
@@ -150,9 +165,10 @@ a new number and copies **no** payment history.
   carries only a random 48-character `public_token`; no customer data or
   sequential id is exposed. The `signed` middleware rejects tampering.
 
-The customer page shows invoice details, products, charges, totals, payment
-history, outstanding balance, bank instructions and the same signature block.
-No marketplace login or registration is required.
+The customer page shows invoice details, products, the embedded unit prices,
+totals, payment history, outstanding balance, bank instructions and the same
+signature block. No service-charge label or row is shown because the charge is
+already inside each unit price. No marketplace login or registration is required.
 
 ## Separation from the marketplace
 
@@ -166,8 +182,10 @@ asserts this explicitly.
 
 `/admin/manual-invoice-reports` provides daily/weekly/monthly grouping and
 filters for date range, officer, customer and payment status, reporting total
-invoiced, collected cash, outstanding balances, service charges, delivery fees
-and per-officer performance. Export to CSV, XLSX (Maatwebsite) or PDF. Date
+invoiced, collected cash, outstanding balances, delivery fees and per-officer
+performance. The embedded charge is included in the invoiced amount and is not
+reported as a separate service-charge column. Export to CSV, XLSX (Maatwebsite)
+or PDF. Date
 grouping and payment filtering happen in PHP with `whereDate()` so SQLite and
 MySQL behave identically. Manual invoice totals are never merged into the
 marketplace order totals.
@@ -177,7 +195,7 @@ marketplace order totals.
 | Table | Contents |
 | --- | --- |
 | `manual_invoices` | Invoice header, customer snapshot, money columns, status, creator/updater/canceller, signed-link token, soft deletes |
-| `manual_invoice_items` | Product snapshot, quantity, prices, line discount/total |
+| `manual_invoice_items` | Product snapshot, quantity, customer unit price, line discount/total, internal embedded-charge meta |
 | `manual_invoice_payments` | Multiple payments per invoice with method/reference/date/notes and reversal metadata |
 | `manual_invoice_activity_logs` | Per-invoice action trail |
 | `manual_invoice_sequences` | One row per year, locked for safe numbering |
@@ -196,8 +214,8 @@ php artisan test tests/Feature/Admin/ManualInvoiceTest.php
 npx playwright test tests/Browser/manual-invoice.spec.js
 ```
 
-The 42 feature tests cover permissions, customer selection/creation, catalogue
-and manual lines, all charge/discount combinations, numbering, payments and
+The 43 feature tests cover permissions, customer selection/creation, catalogue
+and manual lines, embedded hidden charges, all discount combinations, numbering, payments and
 reversals, cancellation/deletion rules, duplicate behaviour, overdue derivation,
 PDF/email/WhatsApp/link delivery, logo/contact branding, the signature block,
 reporting and marketplace separation. The Playwright spec exercises create,

@@ -1088,6 +1088,7 @@
             <nav class="sidebar-nav">
                 @php
                     $admin = auth()->guard('admin')->user();
+                    $isManualInvoicesActive = false;
                     $isMarketplaceActive = request()->routeIs('admin.marketplace.*');
                     $isReportActive = request()->routeIs('admin.reports.*');
                     $isSettingsActive = request()->routeIs(implode('|', [
@@ -1105,6 +1106,34 @@
                         Dashboard
                     </a>
                 </div>
+
+                @if($admin && admin_can('manual_invoice_view'))
+                    @php
+                        $isManualInvoicesActive = request()->routeIs('admin.manual-invoices.*') || request()->routeIs('admin.manual-invoice-reports.*');
+                    @endphp
+                    <div class="nav-section">
+                        <div class="nav-section-title nav-section-title-collapsible" onclick="toggleManualInvoices()">
+                            <span>Sales &amp; Invoicing</span>
+                            <svg class="nav-section-toggle-icon" id="manualInvoicesToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                        <div id="manualInvoicesItems" style="display: {{ $isManualInvoicesActive ? 'block' : 'none' }};">
+                            <a href="{{ route('admin.manual-invoices.index') }}" class="nav-link {{ request()->routeIs('admin.manual-invoices.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Manual Invoices
+                            </a>
+                            @if(admin_can('manual_invoice_create'))
+                                <a href="{{ route('admin.manual-invoices.create') }}" class="nav-link {{ request()->routeIs('admin.manual-invoices.create') ? 'active' : '' }}">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                                    Create Invoice
+                                </a>
+                            @endif
+                            <a href="{{ route('admin.manual-invoice-reports.index') }}" class="nav-link {{ request()->routeIs('admin.manual-invoice-reports.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Invoice Reports
+                            </a>
+                        </div>
+                    </div>
+                @endif
 
                 @if($admin && $admin->isSuperAdmin())
                     <div class="nav-section">
@@ -1367,7 +1396,14 @@
     function toggleSettings() { toggleSection('settings'); }
     function toggleReports() { toggleSection('reports'); }
     function toggleMarketplace() { toggleSection('marketplace'); }
+    function toggleManualInvoices() { toggleSection('manualInvoices'); }
 
+    @if($isManualInvoicesActive)
+    document.addEventListener('DOMContentLoaded', function() {
+        var icon = document.getElementById('manualInvoicesToggleIcon');
+        if (icon) icon.style.transform = 'rotate(180deg)';
+    });
+    @endif
     @if($isSettingsActive)
     document.addEventListener('DOMContentLoaded', function() {
         var icon = document.getElementById('settingsToggleIcon');
