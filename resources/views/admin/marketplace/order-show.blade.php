@@ -82,7 +82,7 @@
                 <span style="color: #64748b;">Customer</span>
                 <span style="font-weight: 600; color: #1e293b;">
                     @if($order->user)
-                    <a href="{{ route('admin.users.show', $order->user->id) }}" class="action-link">{{ $order->user->name }}</a>
+                    {{ $order->user->full_name }}
                     <div style="font-size: 12px; color: #94a3b8; text-align: right;">{{ $order->user->email }}</div>
                     @else — @endif
                 </span>

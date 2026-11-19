@@ -23,7 +23,7 @@ class ImageResearchController extends Controller
 
     public function index(Request $request)
     {
-        $this->authorise('view_inventory');
+        $this->authorise('view_image_research');
 
         $query = ProductImageResearch::with(['product', 'verifier'])
             ->where('vendor_id', $this->service->vendorId());
@@ -66,7 +66,7 @@ class ImageResearchController extends Controller
 
     public function show(ProductImageResearch $research)
     {
-        $this->authorise('view_inventory');
+        $this->authorise('view_image_research');
 
         $research->load(['product.images', 'verifier']);
 
@@ -75,7 +75,7 @@ class ImageResearchController extends Controller
 
     public function audit()
     {
-        $this->authorise('manage_inventory');
+        $this->authorise('manage_image_research');
 
         $result = $this->service->audit();
 
@@ -94,7 +94,7 @@ class ImageResearchController extends Controller
 
     public function research(ProductImageResearch $research)
     {
-        $this->authorise('manage_inventory');
+        $this->authorise('manage_image_research');
 
         if (! $this->service->providerConfigured()) {
             return back()->with(
@@ -121,7 +121,7 @@ class ImageResearchController extends Controller
 
     public function verify(Request $request, ProductImageResearch $research)
     {
-        $this->authorise('manage_inventory');
+        $this->authorise('manage_image_research');
 
         $validated = $request->validate([
             'notes' => 'nullable|string|max:2000',
@@ -145,7 +145,7 @@ class ImageResearchController extends Controller
 
     public function reject(Request $request, ProductImageResearch $research)
     {
-        $this->authorise('manage_inventory');
+        $this->authorise('manage_image_research');
 
         $validated = $request->validate([
             'reason' => 'required|string|max:2000',
@@ -169,7 +169,7 @@ class ImageResearchController extends Controller
 
     public function download(Request $request, ProductImageResearch $research)
     {
-        $this->authorise('manage_inventory');
+        $this->authorise('manage_image_research');
 
         $result = $this->service->download($research, $request->boolean('replace'));
 
@@ -185,7 +185,7 @@ class ImageResearchController extends Controller
 
     public function upload(Request $request, ProductImageResearch $research)
     {
-        $this->authorise('manage_inventory');
+        $this->authorise('manage_image_research');
 
         $validated = $request->validate([
             'image' => [

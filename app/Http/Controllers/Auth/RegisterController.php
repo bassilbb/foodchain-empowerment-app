@@ -5,27 +5,19 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\MembershipTier;
 use App\Models\User;
-use App\Services\ReferralService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class RegisterController extends Controller
 {
-    public function showRegistrationForm(Request $request)
+    public function showRegistrationForm()
     {
-        $referralCode = $request->get('ref');
-        $referrer = null;
-
-        if ($referralCode) {
-            $referrer = User::where('referral_code', $referralCode)->first();
-        }
-
         $statesList = \Illuminate\Support\Facades\Schema::hasTable('nigerian_states')
             ? \App\Models\NigerianState::active()->ordered()->pluck('name')->all()
             : [];
 
-        return view('auth.register', compact('referralCode', 'referrer', 'statesList'));
+        return view('auth.register', compact('statesList'));
     }
 
     public function register(Request $request)
@@ -39,7 +31,6 @@ class RegisterController extends Controller
             'address' => 'required|string',
             'city' => 'required|string|max:100',
             'state' => 'required|string|max:100',
-            'referral_code' => 'nullable|exists:users,referral_code',
         ]);
 
         if ($validator->fails()) {
@@ -61,10 +52,6 @@ class RegisterController extends Controller
             'current_tier_id' => $tier?->id,
             'is_active' => true,
         ]);
-
-        if ($request->referral_code) {
-            app(ReferralService::class)->trackReferral($user, $request->referral_code);
-        }
 
         session()->put('marketplace_state', $request->state);
 

@@ -34,19 +34,15 @@ class SettingController extends Controller
     private function seedDefaultPermissions()
     {
         $defaultPermissions = [
-            ['name' => 'View Users', 'slug' => 'view_users', 'module' => 'users'],
-            ['name' => 'Create Users', 'slug' => 'create_users', 'module' => 'users'],
-            ['name' => 'Edit Users', 'slug' => 'edit_users', 'module' => 'users'],
             ['name' => 'View Payments', 'slug' => 'view_payments', 'module' => 'payments'],
             ['name' => 'Verify Payments', 'slug' => 'verify_payments', 'module' => 'payments'],
-            ['name' => 'View Inventory', 'slug' => 'view_inventory', 'module' => 'inventory'],
-            ['name' => 'Manage Inventory', 'slug' => 'manage_inventory', 'module' => 'inventory'],
-            ['name' => 'View Distributions', 'slug' => 'view_distributions', 'module' => 'distributions'],
-            ['name' => 'Manage Distributions', 'slug' => 'manage_distributions', 'module' => 'distributions'],
             ['name' => 'Manage Settings', 'slug' => 'manage_settings', 'module' => 'settings'],
-            ['name' => 'View Support Tickets', 'slug' => 'view_support_tickets', 'module' => 'support'],
-            ['name' => 'Respond to Tickets', 'slug' => 'respond_to_tickets', 'module' => 'support'],
             ['name' => 'View Reports', 'slug' => 'view_reports', 'module' => 'reports'],
+            ['name' => 'Export Data', 'slug' => 'export_data', 'module' => 'reports'],
+            ['name' => 'View Bulk Price Uploads', 'slug' => 'view_price_imports', 'module' => 'marketplace'],
+            ['name' => 'Manage Bulk Price Uploads', 'slug' => 'manage_price_imports', 'module' => 'marketplace'],
+            ['name' => 'View Image Research', 'slug' => 'view_image_research', 'module' => 'marketplace'],
+            ['name' => 'Manage Image Research', 'slug' => 'manage_image_research', 'module' => 'marketplace'],
         ];
 
         $permissionIds = [];
@@ -55,27 +51,10 @@ class SettingController extends Controller
             $permissionIds[$perm['slug']] = $permission->id;
         }
 
-        // Assign permissions to each role
-        // Super Admin - gets all
-        $superAdminPerms = array_values($permissionIds);
-        foreach ($superAdminPerms as $permId) {
+        // Super admin is the only role that can reach the permission-gated
+        // marketplace administration screens.
+        foreach ($permissionIds as $permId) {
             AdminRolePermission::create(['role' => 'super_admin', 'permission_id' => $permId]);
-        }
-
-        // Inventory Manager
-        $inventoryPerms = ['view_inventory', 'manage_inventory', 'view_distributions', 'manage_distributions', 'view_users'];
-        foreach ($inventoryPerms as $slug) {
-            if (isset($permissionIds[$slug])) {
-                AdminRolePermission::create(['role' => 'inventory_manager', 'permission_id' => $permissionIds[$slug]]);
-            }
-        }
-
-        // Customer Support
-        $supportPerms = ['view_users', 'view_payments', 'view_distributions', 'view_support_tickets', 'respond_to_tickets', 'view_reports'];
-        foreach ($supportPerms as $slug) {
-            if (isset($permissionIds[$slug])) {
-                AdminRolePermission::create(['role' => 'customer_support', 'permission_id' => $permissionIds[$slug]]);
-            }
         }
 
         return AdminPermission::orderBy('module')->orderBy('name')->get();
@@ -212,7 +191,7 @@ class SettingController extends Controller
     public function updateRolePermissions(Request $request)
     {
         $validated = $request->validate([
-            'role' => 'required|in:super_admin,inventory_manager,customer_support,member',
+            'role' => 'required|in:super_admin,inventory_manager,customer_support',
             'permissions' => 'required|array',
         ]);
 

@@ -3,12 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use App\Services\ReferralService;
-use App\Services\TierProgressionService;
 use App\Services\PaymentService;
-use App\Services\InventoryService;
-use App\Services\DistributionService;
-use App\Services\NotificationService;
 use App\Services\Images\BingImageSearchProvider;
 use App\Services\Images\CatalogueImageSearchProvider;
 use App\Services\Images\Contracts\ImageSearchProvider;
@@ -23,12 +18,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Register services as singletons
-        $this->app->singleton(ReferralService::class);
-        $this->app->singleton(TierProgressionService::class);
         $this->app->singleton(PaymentService::class);
-        $this->app->singleton(InventoryService::class);
-        $this->app->singleton(DistributionService::class);
-        $this->app->singleton(NotificationService::class);
 
         // Approved image-search API used by the packaging research workflow.
         // With no key configured it degrades to manual mode instead of scraping.

@@ -5,14 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
 use App\Models\BankAccount;
-use App\Models\FoodDistribution;
 use App\Models\ManualPayment;
 use App\Models\Payment;
-use App\Models\User;
-use App\Models\Voucher;
 use App\Services\AuditService;
 use App\Services\Marketplace\MarketplaceNotificationService;
-use App\Services\NotificationService;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -261,7 +257,8 @@ class ManualPaymentController extends Controller
             $user->addToWallet((float) $payment->amount);
             app(\App\Services\Marketplace\MarketplaceWalletService::class)
                 ->logTransaction($user, null, (float) $payment->amount, 'credit', 'Wallet top-up: SUCCESSFUL-'.$manualPayment->reference);
-            app(NotificationService::class)->sendPaymentSuccessNotification($user, $payment);
+            app(MarketplaceNotificationService::class)
+                ->walletCredited($user, (float) $payment->amount, 'Wallet top-up: '.$manualPayment->reference);
         } elseif ($manualPayment->type === 'marketplace_order') {
             $order = $manualPayment->marketplaceOrder;
             if ($order) {
@@ -343,92 +340,4 @@ class ManualPaymentController extends Controller
             ->with('success', 'Bank account deleted successfully');
     }
 
-    public function vouchers(Request $request)
-    {
-        $query = Voucher::with(['user', 'distribution', 'manualPayment']);
-
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('voucher_number', 'like', "%{$request->search}%")
-                    ->orWhere('collection_code', 'like', "%{$request->search}%")
-                    ->orWhereHas('user', function ($uq) use ($request) {
-                        $uq->where('email', 'like', "%{$request->search}%")
-                            ->orWhere('first_name', 'like', "%{$request->search}%");
-                    });
-            });
-        }
-
-        $vouchers = $query->orderBy('created_at', 'desc')->paginate(20);
-
-        $users = User::where('is_active', true)->limit(50)->get();
-        $distributions = FoodDistribution::where('status', 'approved')->limit(20)->get();
-
-        return view('admin.vouchers.index', compact('vouchers', 'users', 'distributions'));
-    }
-
-    public function issueVoucher(Request $request)
-    {
-        $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'food_distribution_id' => 'nullable|exists:food_distributions,id',
-            'notes' => 'nullable|string',
-        ]);
-
-        $user = User::findOrFail($request->user_id);
-
-        $voucher = Voucher::create([
-            'user_id' => $user->id,
-            'food_distribution_id' => $request->food_distribution_id,
-            'voucher_number' => Voucher::generateVoucherNumber(),
-            'status' => 'pending',
-            'notes' => $request->notes,
-        ]);
-
-        return redirect()->route('admin.vouchers.show', $voucher->id)
-            ->with('success', 'Voucher created successfully');
-    }
-
-    public function showVoucher(Voucher $voucher)
-    {
-        $voucher->load(['user', 'distribution', 'manualPayment', 'collector']);
-
-        return view('admin.vouchers.show', compact('voucher'));
-    }
-
-    public function markAsIssued(Voucher $voucher)
-    {
-        $voucher->issue();
-
-        if ($voucher->distribution) {
-            $voucher->distribution->update([
-                'collection_status' => 'ready',
-                'collection_code' => $voucher->collection_code,
-                'collection_date' => now(),
-            ]);
-        }
-
-        return redirect()->back()->with('success', 'Voucher issued successfully');
-    }
-
-    public function collectVoucher(Request $request, Voucher $voucher)
-    {
-        $request->validate([
-            'collection_code' => 'required|string',
-            'notes' => 'nullable|string',
-        ]);
-
-        if (! $voucher->verifyCollectionCode($request->collection_code)) {
-            return redirect()->back()->with('error', 'Invalid collection code');
-        }
-
-        $adminId = Auth::guard('admin')->id();
-        $voucher->collect($adminId, $request->notes);
-
-        return redirect()->route('admin.vouchers.index')
-            ->with('success', 'Voucher collected successfully');
-    }
 }

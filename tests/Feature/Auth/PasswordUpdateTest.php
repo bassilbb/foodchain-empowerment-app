@@ -23,8 +23,8 @@ class PasswordUpdateTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from('/profile')
-            ->put('/profile/password', [
+            ->from(route('account.profile.show'))
+            ->put(route('account.profile.password'), [
                 'current_password' => 'password',
                 'password' => 'new-password',
                 'password_confirmation' => 'new-password',
@@ -32,7 +32,7 @@ class PasswordUpdateTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect(route('account.profile.show'));
 
         $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
     }
@@ -43,15 +43,15 @@ class PasswordUpdateTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from('/profile')
-            ->put('/profile/password', [
+            ->from(route('account.profile.show'))
+            ->put(route('account.profile.password'), [
                 'current_password' => 'wrong-password',
                 'password' => 'new-password',
                 'password_confirmation' => 'new-password',
             ]);
 
         $response
-            ->assertRedirect('/profile');
+            ->assertRedirect(route('account.profile.show'));
 
         $response->assertSessionMissing('success');
     }

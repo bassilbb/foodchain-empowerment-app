@@ -418,7 +418,7 @@ class CheckoutPaymentTest extends TestCase
             ], 200),
         ]);
 
-        $result = app(PaymentService::class)->initializePayment($this->buyer, 'membership', 5000, ['renewal' => true], 'flutterwave');
+        $result = app(PaymentService::class)->initializePayment($this->buyer, 'marketplace_order', 5000, ['renewal' => true], 'flutterwave');
 
         $this->assertSame('success', $result['status']);
         $this->assertSame('https://checkout.flutterwave.test/link', $result['authorization_url']);
@@ -433,7 +433,7 @@ class CheckoutPaymentTest extends TestCase
         $payment = Payment::where('payment_method', 'flutterwave')->first();
         $this->assertNotNull($payment);
         $this->assertSame('pending', $payment->status);
-        $this->assertSame('membership', $payment->type);
+        $this->assertSame('marketplace_order', $payment->type);
     }
 
     // --------------------------------------------------------- mono
@@ -495,7 +495,7 @@ class CheckoutPaymentTest extends TestCase
             ], 200),
         ]);
 
-        $result = app(PaymentService::class)->initializePayment($this->buyer, 'membership', 5000, [], 'mono');
+        $result = app(PaymentService::class)->initializePayment($this->buyer, 'marketplace_order', 5000, [], 'mono');
 
         $this->assertSame('success', $result['status']);
         $this->assertSame('https://checkout.withmono.test/link', $result['authorization_url']);

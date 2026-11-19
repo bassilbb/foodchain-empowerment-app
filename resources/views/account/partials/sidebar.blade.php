@@ -56,13 +56,6 @@
                 ['label' => 'Wallet Transactions', 'route' => 'account.wallet.transactions', 'icon' => 'list', 'active' => ['account.wallet.transactions']],
             ],
         ],
-        [
-            'heading' => 'Support',
-            'items' => [
-                ['label' => 'Help Center', 'route' => 'help', 'icon' => 'help', 'active' => []],
-                ['label' => 'Contact Support', 'route' => 'support.index', 'icon' => 'chat', 'active' => ['support.*']],
-            ],
-        ],
     ];
 
     $iconPaths = [

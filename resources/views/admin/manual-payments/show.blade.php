@@ -222,11 +222,6 @@
                         <p style="font-size: 0.875rem; color: #64748b; margin: 0;">{{ $manualPayment->user->email ?? '' }}</p>
                     </div>
                 </div>
-                @if($manualPayment->user)
-                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #f1f5f9;">
-                    <a href="{{ route('admin.users.show', $manualPayment->user) }}" style="color: #10b981; font-weight: 500; text-decoration: none;">View Profile →</a>
-                </div>
-                @endif
             </div>
         </div>
 

@@ -1086,6 +1086,19 @@
 
             <!-- Navigation -->
             <nav class="sidebar-nav">
+                @php
+                    $admin = auth()->guard('admin')->user();
+                    $isMarketplaceActive = request()->routeIs('admin.marketplace.*');
+                    $isReportActive = request()->routeIs('admin.reports.*');
+                    $isSettingsActive = request()->routeIs(implode('|', [
+                        'admin.settings.*',
+                        'admin.payment-settings.*',
+                        'admin.manual-payments.*',
+                        'admin.bank-accounts.*',
+                        'admin.image-research.*',
+                    ]));
+                @endphp
+
                 <div class="nav-section">
                     <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
@@ -1093,251 +1106,157 @@
                     </a>
                 </div>
 
-                <div class="nav-section">
-                    <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        Users
-                    </a>
-                </div>
+                @if($admin && $admin->isSuperAdmin())
+                    <div class="nav-section">
+                        <div class="nav-section-title nav-section-title-collapsible" onclick="toggleMarketplace()">
+                            <span>Marketplace</span>
+                            <svg class="nav-section-toggle-icon" id="marketplaceToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                        <div id="marketplaceItems" style="display: {{ $isMarketplaceActive ? 'block' : 'none' }};">
+                            <a href="{{ route('admin.marketplace.dashboard') }}" class="nav-link {{ request()->routeIs('admin.marketplace.dashboard') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                Marketplace Overview
+                            </a>
+                            <a href="{{ route('admin.marketplace.products.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.products.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                                Products
+                            </a>
+                            <a href="{{ route('admin.marketplace.price-imports.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.price-imports.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                Bulk Price Update
+                            </a>
+                            <a href="{{ route('admin.marketplace.orders.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.orders.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                                Orders
+                                @php $mpPending = \App\Models\Marketplace\Order::whereIn('status', ['pending', 'paid'])->count(); @endphp
+                                @if($mpPending > 0)<span class="nav-badge">{{ $mpPending }}</span>@endif
+                            </a>
+                            <a href="{{ route('admin.marketplace.vendors.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.vendors.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                Vendors
+                                @php $mpPendingVendors = \App\Models\Marketplace\Vendor::where('status', 'pending')->count(); @endphp
+                                @if($mpPendingVendors > 0)<span class="nav-badge">{{ $mpPendingVendors }}</span>@endif
+                            </a>
+                            <a href="{{ route('admin.marketplace.payouts.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.payouts.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Vendor Payouts
+                                @php $mpPendingPayouts = \App\Models\Marketplace\VendorPayout::whereIn('status', ['requested', 'approved', 'processing'])->count(); @endphp
+                                @if($mpPendingPayouts > 0)<span class="nav-badge">{{ $mpPendingPayouts }}</span>@endif
+                            </a>
+                            <a href="{{ route('admin.marketplace.categories.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.categories.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                                Categories
+                            </a>
+                            <a href="{{ route('admin.marketplace.brands.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.brands.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
+                                Brands
+                            </a>
+                            <a href="{{ route('admin.marketplace.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.coupons.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
+                                Coupons
+                            </a>
+                            <a href="{{ route('admin.marketplace.flash-sales.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.flash-sales.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                Flash Sales
+                            </a>
+                            <a href="{{ route('admin.marketplace.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.reviews.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                Reviews
+                                @php $mpPendingReviews = \App\Models\Marketplace\Review::where('is_approved', false)->count(); @endphp
+                                @if($mpPendingReviews > 0)<span class="nav-badge">{{ $mpPendingReviews }}</span>@endif
+                            </a>
+                            <a href="{{ route('admin.marketplace.delivery-zones.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.delivery-zones.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                Delivery Zones
+                            </a>
+                            <a href="{{ route('admin.marketplace.bulk-orders.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.bulk-orders.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                                Bulk Orders
+                            </a>
+                            <a href="{{ route('admin.marketplace.wallet-transactions.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.wallet-transactions.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                Wallet Transactions
+                            </a>
+                            <a href="{{ route('admin.marketplace.audit-logs.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.audit-logs.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Audit Log
+                            </a>
+                        </div>
+                    </div>
 
-                @php $admin = auth()->guard('admin')->user(); @endphp
+                    <div class="nav-section">
+                        <div class="nav-section-title nav-section-title-collapsible" onclick="toggleReports()">
+                            <span>Reports</span>
+                            <svg class="nav-section-toggle-icon" id="reportsToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                        <div id="reportsItems" style="display: {{ $isReportActive ? 'block' : 'none' }};">
+                            <a href="{{ route('admin.reports.overview') }}" class="nav-link {{ request()->routeIs('admin.reports.overview') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                Reports Overview
+                            </a>
+                            <a href="{{ route('admin.reports.sales') }}" class="nav-link {{ request()->routeIs('admin.reports.sales') || request()->routeIs('admin.marketplace.reports') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Sales
+                            </a>
+                            <a href="{{ route('admin.reports.customers') }}" class="nav-link {{ request()->routeIs('admin.reports.customers') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 10-8 0v4m-3 0h14l1 12H4L5 11zm7 0v6"></path></svg>
+                                Customers
+                            </a>
+                            <a href="{{ route('admin.reports.products') }}" class="nav-link {{ request()->routeIs('admin.reports.products') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                                Products
+                            </a>
+                            <a href="{{ route('admin.reports.vendors') }}" class="nav-link {{ request()->routeIs('admin.reports.vendors') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m16 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                Vendors
+                            </a>
+                            <a href="{{ route('admin.reports.payouts') }}" class="nav-link {{ request()->routeIs('admin.reports.payouts') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                Payouts &amp; Wallets
+                            </a>
+                            <a href="{{ route('admin.reports.service-charge-revenue') }}" class="nav-link {{ request()->routeIs('admin.reports.service-charge-revenue*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Service Charge Revenue
+                            </a>
+                        </div>
+                    </div>
 
-                @php
-                    // Default every section-flag to false. The role-gated blocks
-                    // below overwrite the ones the current admin is allowed to
-                    // see, so the JS block at the end of this layout never reads
-                    // an undefined variable for non-super-admin roles.
-                    $isContentActive = $isSettingsActive = $isMarketplaceActive = $isReportActive = false;
-                    $isManualInvoicesActive = false;
-                @endphp
-
-                @if(admin_can('manual_invoice_view'))
-                @php
-                    $isManualInvoicesActive = request()->routeIs('admin.manual-invoices.*') || request()->routeIs('admin.manual-invoice-reports.*');
-                @endphp
-                <div class="nav-section">
-                    <div class="nav-section-title nav-section-title-collapsible" onclick="toggleManualInvoices()">
-                        <span>Sales &amp; Invoicing</span>
-                        <svg class="nav-section-toggle-icon" id="manualInvoicesToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    <div class="nav-section">
+                        <div class="nav-section-title nav-section-title-collapsible" onclick="toggleSettings()">
+                            <span>Settings</span>
+                            <svg class="nav-section-toggle-icon" id="settingsToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </div>
+                        <div id="settingsItems" style="display: {{ $isSettingsActive ? 'block' : 'none' }};">
+                            <a href="{{ route('admin.settings.index') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                General Settings
+                            </a>
+                            <a href="{{ route('admin.payment-settings.index') }}" class="nav-link {{ request()->routeIs('admin.payment-settings.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                                Payment Settings
+                            </a>
+                            <a href="{{ route('admin.manual-payments.index') }}" class="nav-link {{ request()->routeIs('admin.manual-payments.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Payment Verification
+                                @php $pendingManualPayments = \App\Models\ManualPayment::pending()->count(); @endphp
+                                @if($pendingManualPayments > 0)<span class="nav-badge">{{ $pendingManualPayments }}</span>@endif
+                            </a>
+                            <a href="{{ route('admin.bank-accounts.index') }}" class="nav-link {{ request()->routeIs('admin.bank-accounts.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 6h18M5 6v12a2 2 0 002 2h10a2 2 0 002-2V6M9 10v4m6-4v4"></path></svg>
+                                Bank Accounts
+                            </a>
+                            <a href="{{ route('admin.image-research.index') }}" class="nav-link {{ request()->routeIs('admin.image-research.*') ? 'active' : '' }}">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                Image Research
+                                @php
+                                    $pendingImages = \Illuminate\Support\Facades\Schema::hasTable('marketplace_product_image_research')
+                                        ? \App\Models\ProductImageResearch::where('status', \App\Models\ProductImageResearch::STATUS_PENDING_VERIFICATION)->count()
+                                        : 0;
+                                @endphp
+                                @if($pendingImages > 0)<span class="nav-badge">{{ $pendingImages }}</span>@endif
+                            </a>
+                        </div>
                     </div>
-                    <div id="manualInvoicesItems" style="display: {{ $isManualInvoicesActive ? 'block' : 'none' }};">
-                        <a href="{{ route('admin.manual-invoices.index') }}" class="nav-link {{ request()->routeIs('admin.manual-invoices.*') ? 'active' : '' }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                            Manual Invoices
-                        </a>
-                        @if(admin_can('manual_invoice_create'))
-                        <a href="{{ route('admin.manual-invoices.create') }}" class="nav-link {{ request()->routeIs('admin.manual-invoices.create') ? 'active' : '' }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                            Create Invoice
-                        </a>
-                        @endif
-                        <a href="{{ route('admin.manual-invoice-reports.index') }}" class="nav-link {{ request()->routeIs('admin.manual-invoice-reports.*') ? 'active' : '' }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                            Invoice Reports
-                        </a>
-                    </div>
-                </div>
-                @endif
-
-                @if($admin->isSuperAdmin() || $admin->isInventoryManager())
-                @php
-                    $marketplaceRoutes = ['admin.marketplace.*'];
-                    $isMarketplaceActive = request()->routeIs(implode('|', $marketplaceRoutes));
-                @endphp
-                <div class="nav-section">
-                    <div class="nav-section-title nav-section-title-collapsible" onclick="toggleMarketplace()">
-                        <span>Marketplace</span>
-                        <svg class="nav-section-toggle-icon" id="marketplaceToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </div>
-                    <div id="marketplaceItems" style="display: {{ $isMarketplaceActive ? 'block' : 'none' }};">
-                    <a href="{{ route('admin.marketplace.dashboard') }}" class="nav-link {{ request()->routeIs('admin.marketplace.dashboard') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-                        Marketplace Overview
-                    </a>
-                    <a href="{{ route('admin.marketplace.products.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.products.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                        Products
-                    </a>
-                    <a href="{{ route('admin.marketplace.price-imports.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.price-imports.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        Bulk Price Update
-                    </a>
-                    <a href="{{ route('admin.marketplace.orders.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.orders.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-                        Orders
-                        @php $mpPending = \App\Models\Marketplace\Order::whereIn('status', ['pending', 'paid'])->count(); @endphp
-                        @if($mpPending > 0)<span class="nav-badge">{{ $mpPending }}</span>@endif
-                    </a>
-                    <a href="{{ route('admin.marketplace.vendors.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.vendors.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                        Vendors
-                        @php $mpPendingVendors = \App\Models\Marketplace\Vendor::where('status', 'pending')->count(); @endphp
-                        @if($mpPendingVendors > 0)<span class="nav-badge">{{ $mpPendingVendors }}</span>@endif
-                    </a>
-                    <a href="{{ route('admin.marketplace.payouts.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.payouts.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Vendor Payouts
-                        @php $mpPendingPayouts = \App\Models\Marketplace\VendorPayout::whereIn('status', ['requested', 'approved', 'processing'])->count(); @endphp
-                        @if($mpPendingPayouts > 0)<span class="nav-badge">{{ $mpPendingPayouts }}</span>@endif
-                    </a>
-                    <a href="{{ route('admin.marketplace.categories.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.categories.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>
-                        Categories
-                    </a>
-                    <a href="{{ route('admin.marketplace.coupons.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.coupons.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"></path></svg>
-                        Coupons
-                    </a>
-                    <a href="{{ route('admin.marketplace.flash-sales.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.flash-sales.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                        Flash Sales
-                    </a>
-                    <a href="{{ route('admin.marketplace.reviews.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.reviews.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
-                        Reviews
-                        @php $mpPendingReviews = \App\Models\Marketplace\Review::where('is_approved', false)->count(); @endphp
-                        @if($mpPendingReviews > 0)<span class="nav-badge">{{ $mpPendingReviews }}</span>@endif
-                    </a>
-                    <a href="{{ route('admin.marketplace.delivery-zones.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.delivery-zones.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        Delivery Zones
-                    </a>
-                    <a href="{{ route('admin.marketplace.bulk-orders.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.bulk-orders.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        Bulk Orders
-                    </a>
-                    <a href="{{ route('admin.marketplace.wallet-transactions.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.wallet-transactions.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                        Wallet Transactions
-                    </a>
-                    <a href="{{ route('admin.marketplace.audit-logs.index') }}" class="nav-link {{ request()->routeIs('admin.marketplace.audit-logs.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Audit Log
-                    </a>
-                    </div>
-                </div>
-                @endif
-
-                @if($admin->isSuperAdmin() || $admin->isInventoryManager())
-                @php
-                    $isReportActive = request()->routeIs('admin.reports.*') || request()->routeIs('admin.marketplace.reports');
-                @endphp
-                <div class="nav-section">
-                    <div class="nav-section-title nav-section-title-collapsible" onclick="toggleReports()">
-                        <span>Reports</span>
-                        <svg class="nav-section-toggle-icon" id="reportsToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </div>
-                    <div id="reportsItems" style="display: {{ $isReportActive ? 'block' : 'none' }};">
-                    <a href="{{ route('admin.reports.overview') }}" class="nav-link {{ request()->routeIs('admin.reports.overview') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                        Reports Overview
-                    </a>
-                    <a href="{{ route('admin.reports.sales') }}" class="nav-link {{ request()->routeIs('admin.reports.sales') || request()->routeIs('admin.marketplace.reports') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Sales
-                    </a>
-                    <a href="{{ route('admin.reports.customers') }}" class="nav-link {{ request()->routeIs('admin.reports.customers') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 10-8 0v4m-3 0h14l1 12H4L5 11zm7 0v6"></path></svg>
-                        Customers
-                    </a>
-                    <a href="{{ route('admin.reports.products') }}" class="nav-link {{ request()->routeIs('admin.reports.products') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
-                        Products
-                    </a>
-                    <a href="{{ route('admin.reports.vendors') }}" class="nav-link {{ request()->routeIs('admin.reports.vendors') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m16 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                        Vendors
-                    </a>
-                    <a href="{{ route('admin.reports.payouts') }}" class="nav-link {{ request()->routeIs('admin.reports.payouts') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                        Payouts &amp; Wallets
-                    </a>
-                    @if($admin->isSuperAdmin() && $admin->hasPermission('view_reports'))
-                        <a href="{{ route('admin.reports.service-charge-revenue') }}" class="nav-link {{ request()->routeIs('admin.reports.service-charge-revenue*') ? 'active' : '' }}">
-                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Service Charge Revenue
-                        </a>
-                    @endif
-                    </div>
-                </div>
-                @endif
-
-                @if($admin->isSuperAdmin())
-                @php
-                    $contentRoutes = ['admin.page-contents.*', 'admin.posts.*', 'admin.team-members.*'];
-                    $isContentActive = request()->routeIs(implode('|', $contentRoutes));
-                @endphp
-                <div class="nav-section">
-                    <div class="nav-section-title nav-section-title-collapsible" onclick="toggleContent()">
-                        <span>Content</span>
-                        <svg class="nav-section-toggle-icon" id="contentToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </div>
-                    <div id="contentItems" style="display: {{ $isContentActive ? 'block' : 'none' }};">
-                    <a href="{{ route('admin.page-contents.index') }}" class="nav-link {{ request()->routeIs('admin.page-contents.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        Pages
-                    </a>
-                    <a href="{{ route('admin.team-members.index') }}" class="nav-link {{ request()->routeIs('admin.team-members.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        Team Members
-                    </a>
-                    <a href="{{ route('admin.posts.index') }}" class="nav-link {{ request()->routeIs('admin.posts.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l6 6v8a2 2 0 01-2 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 4v5h5M9 13h6M9 17h4"></path></svg>
-                        Blog Posts
-                    </a>
-                    </div>
-                </div>
-                @php
-                    $settingsRoutes = [
-                        'admin.settings.*',
-                        'admin.admin-users.*',
-                        'admin.payment-settings.*',
-                        'admin.manual-payments.*',
-                        'admin.bank-accounts.*',
-                        'admin.image-research.*',
-                    ];
-                    $isSettingsActive = request()->routeIs(implode('|', $settingsRoutes));
-                @endphp
-                <div class="nav-section">
-                    <div class="nav-section-title nav-section-title-collapsible" onclick="toggleSettings()">
-                        <span>Settings</span>
-                        <svg class="nav-section-toggle-icon" id="settingsToggleIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </div>
-                    <div id="settingsItems" style="display: {{ $isSettingsActive ? 'block' : 'none' }};">
-                    <a href="{{ route('admin.settings.index') }}" class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                        General Settings
-                    </a>
-                    <a href="{{ route('admin.payment-settings.index') }}" class="nav-link {{ request()->routeIs('admin.payment-settings.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
-                        Payment Settings
-                    </a>
-                    <a href="{{ route('admin.manual-payments.index') }}" class="nav-link {{ request()->routeIs('admin.manual-payments.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        Payment Verification
-                        @php $pendingManualPayments = \App\Models\ManualPayment::pending()->count(); @endphp
-                        @if($pendingManualPayments > 0)<span class="nav-badge">{{ $pendingManualPayments }}</span>@endif
-                    </a>
-                    <a href="{{ route('admin.bank-accounts.index') }}" class="nav-link {{ request()->routeIs('admin.bank-accounts.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 6h18M5 6v12a2 2 0 002 2h10a2 2 0 002-2V6M9 10v4m6-4v4"></path></svg>
-                        Bank Accounts
-                    </a>
-                    <a href="{{ route('admin.image-research.index') }}" class="nav-link {{ request()->routeIs('admin.image-research.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                        Image Research
-                        @php
-                            $pendingImages = \Illuminate\Support\Facades\Schema::hasTable('marketplace_product_image_research')
-                                ? \App\Models\ProductImageResearch::where('status', \App\Models\ProductImageResearch::STATUS_PENDING_VERIFICATION)->count()
-                                : 0;
-                        @endphp
-                        @if($pendingImages > 0)<span class="nav-badge">{{ $pendingImages }}</span>@endif
-                    </a>
-                    <a href="{{ route('admin.admin-users.index') }}" class="nav-link {{ request()->routeIs('admin.admin-users.*') ? 'active' : '' }}">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                        Admin Users
-                    </a>
-                    </div>
-                </div>
                 @endif
             </nav>
 
@@ -1445,18 +1364,10 @@
             if (icon) icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
         }
     }
-    function toggleContent() { toggleSection('content'); }
     function toggleSettings() { toggleSection('settings'); }
     function toggleReports() { toggleSection('reports'); }
     function toggleMarketplace() { toggleSection('marketplace'); }
-    function toggleManualInvoices() { toggleSection('manualInvoices'); }
 
-    @if($isContentActive)
-    document.addEventListener('DOMContentLoaded', function() {
-        var icon = document.getElementById('contentToggleIcon');
-        if (icon) icon.style.transform = 'rotate(180deg)';
-    });
-    @endif
     @if($isSettingsActive)
     document.addEventListener('DOMContentLoaded', function() {
         var icon = document.getElementById('settingsToggleIcon');

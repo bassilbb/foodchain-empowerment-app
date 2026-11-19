@@ -17,8 +17,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             MembershipTierSeeder::class,
-            FoodItemSeeder::class,
-            FoodPackageSeeder::class,
             AdminPermissionSeeder::class,
             AdminUserSeeder::class,
             BankAccountSeeder::class,
@@ -28,7 +26,6 @@ class DatabaseSeeder extends Seeder
             MarketplaceSeeder::class,
             FumiStoreSeeder::class,
             OpeyemiSeeder::class,
-            BlogPostSeeder::class,
         ]);
     }
 }

@@ -898,10 +898,6 @@ function previewLogo(event) {
                 </select>
             </div>
             <div class="form-group">
-                <label class="form-label">Voucher Validity (hours)</label>
-                <input type="number" name="settings[voucher_validity_hours]" value="{{ \App\Models\Setting::get('voucher_validity_hours', 72) }}" class="form-input">
-            </div>
-            <div class="form-group">
                 <label class="form-label">Maintenance Mode</label>
                 <select name="settings[maintenance_mode]" class="form-select">
                     <option value="false">No</option>
@@ -1027,17 +1023,15 @@ function previewLogo(event) {
         @csrf
         @php
         $moduleConfigs = [
-            'module_referrals' => ['name' => 'Affiliate Referrals', 'desc' => 'Affiliate/referral program and referral bonuses'],
-            'module_manual_payments' => ['name' => 'Bank Transfer Checkout', 'desc' => 'Manual bank transfer payment confirmation at checkout'],
             'module_marketplace' => ['name' => 'Marketplace Store', 'desc' => 'Online storefront, product catalogue and search'],
-            'module_wallets' => ['name' => 'Wallets', 'desc' => 'Customer and vendor wallet balances and top-ups'],
-            'module_delivery' => ['name' => 'Delivery & Riders', 'desc' => 'Rider dispatch, delivery tracking and fulfilment'],
+            'module_wallets' => ['name' => 'Wallets', 'desc' => 'Customer and vendor wallet balances and credits'],
+            'module_manual_payments' => ['name' => 'Bank Transfer Checkout', 'desc' => 'Bank transfer payment confirmation for marketplace orders'],
+            'module_delivery' => ['name' => 'Delivery & Fulfilment', 'desc' => 'Delivery options and order fulfilment'],
             'module_loyalty' => ['name' => 'Loyalty & Flash Sales', 'desc' => 'Loyalty points, coupons and flash sale campaigns'],
         ];
 
         $moduleGroups = [
-            'Marketplace Store' => ['icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z', 'keys' => ['module_marketplace', 'module_wallets', 'module_delivery', 'module_loyalty']],
-            'Growth & Checkout' => ['icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z', 'keys' => ['module_referrals', 'module_manual_payments']],
+            'Marketplace Store' => ['icon' => 'M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z', 'keys' => ['module_marketplace', 'module_wallets', 'module_manual_payments', 'module_delivery', 'module_loyalty']],
         ];
         @endphp
 
@@ -1133,10 +1127,9 @@ function toggleModuleGroup(id) {
     
     @php
     $roleConfigs = [
-        'super_admin' => ['name' => 'Super Admin', 'badge' => 'error', 'desc' => 'Full system access with complete control over all modules and settings.'],
-        'inventory_manager' => ['name' => 'Inventory Manager', 'badge' => 'info', 'desc' => 'Manages inventory, food items, distributions, and can view users.'],
-        'customer_support' => ['name' => 'Customer Support', 'badge' => 'success', 'desc' => 'Handles support tickets, views users, payments, and distributions.'],
-        'member' => ['name' => 'Member', 'badge' => 'dark', 'desc' => 'Standard member role for registered users on the platform.']
+        'super_admin' => ['name' => 'Super Admin', 'badge' => 'error', 'desc' => 'Full access to marketplace administration and settings.'],
+        'inventory_manager' => ['name' => 'Inventory Manager', 'badge' => 'info', 'desc' => 'Reserved for marketplace catalogue operations.'],
+        'customer_support' => ['name' => 'Customer Support', 'badge' => 'success', 'desc' => 'Reserved for marketplace order and payment support.'],
     ];
     @endphp
     

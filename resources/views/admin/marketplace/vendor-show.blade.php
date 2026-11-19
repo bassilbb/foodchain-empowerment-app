@@ -82,7 +82,7 @@
                 <span style="color: #64748b;">Owner Account</span>
                 <span style="font-weight: 600; color: #1e293b;">
                     @if($vendor->user)
-                    <a href="{{ route('admin.users.show', $vendor->user->id) }}" class="action-link">{{ $vendor->user->name }}</a>
+                    {{ $vendor->user->full_name }}
                     @else — @endif
                 </span>
             </div>

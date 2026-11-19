@@ -335,16 +335,6 @@
         .alert { padding: 14px 18px; border-radius: 12px; margin-bottom: 24px; font-size: 14px; }
         .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
         
-        .referral-banner { 
-            background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 100%); 
-            border-left: 4px solid #10b981; 
-            padding: 14px 18px; 
-            border-radius: 10px; 
-            margin-bottom: 24px; 
-            font-size: 14px; 
-            color: #065f46; 
-        }
-
         @media (max-width: 1023px) {
             .register-card { padding: 32px 24px; }
             .brand-title { font-size: 42px; }
@@ -432,16 +422,8 @@
                     </div>
                 @endif
 
-                @if($referrer)
-                <div class="referral-banner">
-                    ✓ Referred by {{ $referrer->full_name }}
-                </div>
-                @endif
-
                 <form method="POST" action="{{ route('register.post') }}" id="registerForm">
                     @csrf
-                    <input type="hidden" name="referral_code" value="{{ $referralCode }}">
-                    
                     <div class="step-indicator">
                         <div class="step active" id="step-ind-1"><div class="step-number">1</div></div>
                         <div class="step" id="step-ind-2"><div class="step-number">2</div></div>
@@ -682,28 +664,25 @@
                 <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">1. Acceptance of Terms</h3>
                 <p style="margin-bottom: 12px;">By accessing and using the FoodChain platform, you agree to be bound by these Terms and Conditions. If you do not agree to these terms, please do not use our services.</p>
 
-                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">2. Membership Eligibility</h3>
+                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">2. Account Eligibility</h3>
                 <p style="margin-bottom: 12px;">You must be at least 18 years old and provide accurate information during registration. You are responsible for maintaining the confidentiality of your account.</p>
 
                 <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">3. Payment & Fees</h3>
-                <p style="margin-bottom: 12px;">Registration is free and there is no membership fee to get started. Optional plans, purchases, and other services are final. All payments are processed securely through our payment partners.</p>
+                <p style="margin-bottom: 12px;">Registration is free. Marketplace purchases are final unless a return is accepted under our return policy. All payments are processed securely through our payment partners.</p>
 
-                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">4. Referral Program</h3>
-                <p style="margin-bottom: 12px;">You may earn rewards by referring new members. Rewards are subject to verification and can be withdrawn according to our reward policy. We reserve the right to modify referral terms at any time.</p>
+                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">4. Marketplace Orders</h3>
+                <p style="margin-bottom: 12px;">Products, prices and delivery options shown in the store may change. An order is confirmed only after payment is accepted and the order confirmation is displayed.</p>
 
-                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">5. Food Distribution</h3>
-                <p style="margin-bottom: 12px;">Food packs are distributed quarterly based on membership tier. Distribution dates and locations are subject to availability. We do not guarantee specific food items.</p>
-
-                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">6. Privacy & Data</h3>
+                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">5. Privacy & Data</h3>
                 <p style="margin-bottom: 12px;">We collect and store your personal information securely. Your data will not be shared with third parties except as necessary for service delivery. See our Privacy Policy for details.</p>
 
-                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">7. Account Termination</h3>
+                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">6. Account Termination</h3>
                 <p style="margin-bottom: 12px;">We reserve the right to suspend or terminate accounts that violate these terms, engage in fraud, or cause harm to other users or the platform.</p>
 
-                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">8. Liability</h3>
-                <p style="margin-bottom: 12px;">FoodChain is not liable for any indirect, incidental, or consequential damages arising from the use of our services. Our liability is limited to the amount paid for membership.</p>
+                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">7. Liability</h3>
+                <p style="margin-bottom: 12px;">FoodChain is not liable for any indirect, incidental, or consequential damages arising from the use of our services. Our liability is limited to the amount paid for an order.</p>
 
-                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">9. Contact Information</h3>
+                <h3 style="font-weight: 600; color: #111827; margin-bottom: 12px; margin-top: 20px;">8. Contact Information</h3>
                 <p style="margin-bottom: 12px;">For questions about these terms, please contact our support team at support@foodchain.ng</p>
             </div>
             <div style="padding: 20px; border-top: 1px solid #e5e7eb; display: flex; gap: 12px;">

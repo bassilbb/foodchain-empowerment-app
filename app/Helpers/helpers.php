@@ -52,16 +52,6 @@ if (! function_exists('app_name')) {
     }
 }
 
-if (! function_exists('generate_referral_link')) {
-    /**
-     * Generate referral link for user
-     */
-    function generate_referral_link(string $code): string
-    {
-        return url("/register?ref={$code}");
-    }
-}
-
 if (! function_exists('admin_can')) {
     /**
      * Check if admin has permission

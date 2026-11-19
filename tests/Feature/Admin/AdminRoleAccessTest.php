@@ -56,25 +56,25 @@ class AdminRoleAccessTest extends TestCase
         }
     }
 
-    public function test_operations_pages_require_super_admin_or_inventory_manager(): void
+    public function test_marketplace_management_pages_are_super_admin_only(): void
     {
-        $this->actingAs($this->makeAdmin('inventory_manager'), 'admin')
-            ->get(route('admin.inventory.index'))
-            ->assertOk();
+        foreach (['inventory_manager', 'customer_support'] as $role) {
+            $admin = $this->makeAdmin($role);
 
-        $this->actingAs($this->makeAdmin('customer_support'), 'admin')
-            ->get(route('admin.inventory.index'))
-            ->assertForbidden();
+            foreach (['admin.marketplace.products.index', 'admin.marketplace.orders.index'] as $route) {
+                $this->actingAs($admin, 'admin')
+                    ->get(route($route))
+                    ->assertForbidden();
+            }
+        }
     }
 
-    public function test_support_pages_require_super_admin_or_customer_support(): void
+    public function test_marketplace_reports_are_super_admin_only(): void
     {
-        $this->actingAs($this->makeAdmin('customer_support'), 'admin')
-            ->get(route('admin.support.index'))
-            ->assertOk();
-
-        $this->actingAs($this->makeAdmin('inventory_manager'), 'admin')
-            ->get(route('admin.support.index'))
-            ->assertForbidden();
+        foreach (['inventory_manager', 'customer_support'] as $role) {
+            $this->actingAs($this->makeAdmin($role), 'admin')
+                ->get(route('admin.reports.overview'))
+                ->assertForbidden();
+        }
     }
 }

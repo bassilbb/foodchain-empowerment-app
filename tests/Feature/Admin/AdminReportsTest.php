@@ -3,7 +3,6 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\AdminUser;
-use App\Models\MembershipTier;
 use App\Models\Marketplace\Category;
 use App\Models\Marketplace\Order;
 use App\Models\Marketplace\OrderItem;
@@ -259,20 +258,6 @@ class AdminReportsTest extends TestCase
             ->getContent();
 
         $this->assertStringContainsString('103,000.00', $this->statTile($html, 'Total Revenue'));
-    }
-
-    public function test_membership_tier_pricing_route_is_not_shadowed_by_the_resource_route(): void
-    {
-        $tier = MembershipTier::create([
-            'name' => 'Bronze',
-            'slug' => 'bronze',
-            'annual_fee' => 5000,
-        ]);
-
-        $this->actingAs($this->qaAdmin(), 'admin')
-            ->getJson(route('admin.membership-tiers.pricing', ['tier_id' => $tier->id]))
-            ->assertOk()
-            ->assertJsonPath('annual_subscription.amount', 5000);
     }
 
     /**

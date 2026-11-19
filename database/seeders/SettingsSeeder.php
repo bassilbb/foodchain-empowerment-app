@@ -24,59 +24,34 @@ class SettingsSeeder extends Seeder
             ['key' => 'max_login_attempts', 'value' => '5', 'type' => 'integer', 'group' => 'general', 'description' => 'Maximum login attempts before lockout'],
             ['key' => 'site_favicon', 'value' => '', 'type' => 'string', 'group' => 'general', 'description' => 'Site favicon'],
 
-            // Payment Settings
+            // Marketplace payment gateways
             ['key' => 'paystack_public_key', 'value' => '', 'type' => 'string', 'group' => 'payment', 'description' => 'Paystack public key'],
             ['key' => 'paystack_secret_key', 'value' => '', 'type' => 'string', 'group' => 'payment', 'description' => 'Paystack secret key'],
             ['key' => 'paystack_test_mode', 'value' => 'true', 'type' => 'boolean', 'group' => 'payment', 'description' => 'Enable Paystack test mode'],
-            ['key' => 'membership_fee', 'value' => '5000', 'type' => 'decimal', 'group' => 'payment', 'description' => 'Membership registration fee'],
-            ['key' => 'starter_pack_price', 'value' => '20000', 'type' => 'decimal', 'group' => 'payment', 'description' => 'Starter pack price'],
-            ['key' => 'enable_auto_renewal', 'value' => 'true', 'type' => 'boolean', 'group' => 'payment', 'description' => 'Enable automatic membership renewal'],
-            ['key' => 'renewal_reminder_days', 'value' => '7', 'type' => 'integer', 'group' => 'payment', 'description' => 'Days before expiry to send renewal reminder'],
+            ['key' => 'flutterwave_secret_key', 'value' => '', 'type' => 'string', 'group' => 'payment', 'description' => 'Flutterwave secret key'],
+            ['key' => 'flutterwave_secret_hash', 'value' => '', 'type' => 'string', 'group' => 'payment', 'description' => 'Flutterwave webhook hash'],
+            ['key' => 'mono_secret_key', 'value' => '', 'type' => 'string', 'group' => 'payment', 'description' => 'Mono secret key'],
+            ['key' => 'mono_webhook_secret', 'value' => '', 'type' => 'string', 'group' => 'payment', 'description' => 'Mono webhook secret'],
 
-            // Distribution Settings
-            ['key' => 'silver_distribution_frequency', 'value' => 'annual', 'type' => 'string', 'group' => 'distribution', 'description' => 'Silver tier distribution frequency'],
-            ['key' => 'gold_distribution_frequency', 'value' => 'annual', 'type' => 'string', 'group' => 'distribution', 'description' => 'Gold tier distribution frequency'],
-            ['key' => 'emerald_distribution_frequency', 'value' => 'quarterly', 'type' => 'string', 'group' => 'distribution', 'description' => 'Emerald tier distribution frequency'],
-            ['key' => 'min_referrals_for_discretionary', 'value' => '5', 'type' => 'integer', 'group' => 'distribution', 'description' => 'Minimum referrals for discretionary distribution'],
-            ['key' => 'max_discretionary_value', 'value' => '10000', 'type' => 'decimal', 'group' => 'distribution', 'description' => 'Maximum discretionary distribution value'],
-            ['key' => 'enable_quarterly_bonus', 'value' => 'true', 'type' => 'boolean', 'group' => 'distribution', 'description' => 'Enable quarterly bonus distribution'],
-            ['key' => 'distribution_notice_days', 'value' => '3', 'type' => 'integer', 'group' => 'distribution', 'description' => 'Days to notify before distribution'],
-
-            // Notification Settings
+            // Notifications
             ['key' => 'enable_email_notifications', 'value' => 'true', 'type' => 'boolean', 'group' => 'notifications', 'description' => 'Enable email notifications'],
             ['key' => 'enable_sms_notifications', 'value' => 'false', 'type' => 'boolean', 'group' => 'notifications', 'description' => 'Enable SMS notifications'],
             ['key' => 'require_email_verification', 'value' => 'true', 'type' => 'boolean', 'group' => 'notifications', 'description' => 'Require email verification for new users'],
             ['key' => 'notify_on_payment', 'value' => 'true', 'type' => 'boolean', 'group' => 'notifications', 'description' => 'Send notification on successful payment'],
-            ['key' => 'notify_on_distribution', 'value' => 'true', 'type' => 'boolean', 'group' => 'notifications', 'description' => 'Send notification on distribution'],
-            ['key' => 'notify_on_referral', 'value' => 'true', 'type' => 'boolean', 'group' => 'notifications', 'description' => 'Send notification on new referral'],
 
-            // System Settings
-            ['key' => 'referral_bonus_amount', 'value' => '1000', 'type' => 'decimal', 'group' => 'general', 'description' => 'Referral bonus amount'],
-            ['key' => 'min_referral_for_bonus', 'value' => '3', 'type' => 'integer', 'group' => 'general', 'description' => 'Minimum referrals to earn bonus'],
+            // Marketplace modules
+            ['key' => 'module_marketplace', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable the marketplace storefront'],
+            ['key' => 'module_wallets', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable customer and vendor wallets'],
+            ['key' => 'module_delivery', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable delivery and fulfilment'],
+            ['key' => 'module_loyalty', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable loyalty points, coupons and flash sales'],
+            ['key' => 'module_manual_payments', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable bank transfer checkout'],
 
-            // Product Service Charge Settings
+            // Product service charge settings
             ['key' => 'service_charge.lower_threshold', 'value' => '500', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Minimum base price that attracts the lower-band service charge'],
             ['key' => 'service_charge.upper_threshold', 'value' => '50000', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Base price at and above which the higher-band rate applies'],
             ['key' => 'service_charge.low_rate_percent', 'value' => '0', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Service charge percentage below the lower threshold'],
             ['key' => 'service_charge.mid_rate_percent', 'value' => '5', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Service charge percentage from the lower threshold up to the upper threshold'],
             ['key' => 'service_charge.high_rate_percent', 'value' => '3', 'type' => 'decimal', 'group' => 'service_charge', 'description' => 'Service charge percentage at and above the upper threshold'],
-
-            // Voucher Settings
-            ['key' => 'voucher_expiry_days', 'value' => '30', 'type' => 'integer', 'group' => 'general', 'description' => 'Voucher expiry days'],
-            ['key' => 'min_voucher_amount', 'value' => '1000', 'type' => 'decimal', 'group' => 'general', 'description' => 'Minimum voucher amount'],
-            ['key' => 'max_voucher_amount', 'value' => '100000', 'type' => 'decimal', 'group' => 'general', 'description' => 'Maximum voucher amount'],
-
-
-            // Module Toggles (user-facing feature flags)
-            ['key' => 'module_referrals', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable referral system for users'],
-            ['key' => 'module_distributions', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable food distributions for users'],
-            ['key' => 'module_food_assistance', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable food assistance plans'],
-            ['key' => 'module_food_support', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable food support plans'],
-            ['key' => 'module_food_loans', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable food loans for users'],
-            ['key' => 'module_unions', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable unions/cooperatives'],
-            ['key' => 'module_quarterly_benefits', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable quarterly benefits claims'],
-            ['key' => 'module_incidents', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable incident reporting'],
-            ['key' => 'module_manual_payments', 'value' => 'true', 'type' => 'boolean', 'group' => 'modules', 'description' => 'Enable manual payment submissions'],
         ];
 
         foreach ($settings as $setting) {
@@ -97,5 +72,35 @@ class SettingsSeeder extends Seeder
                 $values
             );
         }
+
+        DB::table('settings')->whereIn('key', [
+            'membership_fee',
+            'starter_pack_price',
+            'enable_auto_renewal',
+            'renewal_reminder_days',
+            'silver_distribution_frequency',
+            'gold_distribution_frequency',
+            'emerald_distribution_frequency',
+            'min_referrals_for_discretionary',
+            'max_discretionary_value',
+            'enable_quarterly_bonus',
+            'distribution_notice_days',
+            'notify_on_distribution',
+            'notify_on_referral',
+            'referral_bonus_amount',
+            'min_referral_for_bonus',
+            'voucher_expiry_days',
+            'min_voucher_amount',
+            'max_voucher_amount',
+            'voucher_validity_hours',
+            'module_referrals',
+            'module_distributions',
+            'module_food_assistance',
+            'module_food_support',
+            'module_food_loans',
+            'module_unions',
+            'module_quarterly_benefits',
+            'module_incidents',
+        ])->delete();
     }
 }

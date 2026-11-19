@@ -30,23 +30,11 @@ class Payment extends Model
         'meta' => 'array',
     ];
 
-    // Relationships
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    public function starterPack()
-    {
-        return $this->hasOne(StarterPack::class);
-    }
-
-    public function renewal()
-    {
-        return $this->hasOne(MembershipRenewal::class);
-    }
-
-    // Scopes
     public function scopeSuccessful($query)
     {
         return $query->where('status', 'successful');
@@ -67,17 +55,6 @@ class Payment extends Model
         return $query->where('type', $type);
     }
 
-    public function scopeMembership($query)
-    {
-        return $query->where('type', 'membership');
-    }
-
-    public function scopeStarterPack($query)
-    {
-        return $query->where('type', 'starter_pack');
-    }
-
-    // Helper Methods
     public function isSuccessful(): bool
     {
         return $this->status === 'successful';
@@ -93,20 +70,20 @@ class Payment extends Model
         return $this->status === 'failed';
     }
 
-    public function markAsSuccessful(array $paystackResponse = []): void
+    public function markAsSuccessful(array $gatewayResponse = []): void
     {
         $this->update([
             'status' => 'successful',
             'paid_at' => now(),
-            'paystack_response' => $paystackResponse,
+            'paystack_response' => $gatewayResponse,
         ]);
     }
 
-    public function markAsFailed(array $paystackResponse = []): void
+    public function markAsFailed(array $gatewayResponse = []): void
     {
         $this->update([
             'status' => 'failed',
-            'paystack_response' => $paystackResponse,
+            'paystack_response' => $gatewayResponse,
         ]);
     }
 }

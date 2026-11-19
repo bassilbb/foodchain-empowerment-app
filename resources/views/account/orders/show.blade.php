@@ -45,8 +45,6 @@
         <span class="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200">Return requested</span>
         @endif
         @endif
-
-        <a href="{{ route('support.create') }}" class="fc-btn-ghost text-xs">Contact Support</a>
     </div>
 </div>
 
@@ -281,11 +279,6 @@
             </dl>
         </x-marketplace.card>
 
-        {{-- Need help --}}
-        <x-marketplace.card title="Need help?">
-            <p class="text-sm text-slate-600">Questions about this order? Our support team can help.</p>
-            <a href="{{ route('support.create') }}" class="fc-btn-primary mt-3 w-full justify-center text-xs">Contact Support</a>
-        </x-marketplace.card>
     </div>
 </div>
 

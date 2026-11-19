@@ -33,23 +33,6 @@ class AdminUser extends Authenticatable
         'password' => 'hashed',
     ];
 
-    // Relationships
-    public function approvedDistributions()
-    {
-        return $this->hasMany(FoodDistribution::class, 'approved_by');
-    }
-
-    public function inventoryTransactions()
-    {
-        return $this->hasMany(InventoryTransaction::class, 'performed_by');
-    }
-
-    public function assignedTickets()
-    {
-        return $this->hasMany(SupportTicket::class, 'assigned_to');
-    }
-
-    // Scopes
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
@@ -60,7 +43,6 @@ class AdminUser extends Authenticatable
         return $query->where('role', $role);
     }
 
-    // Permission Checking
     public function isSuperAdmin(): bool
     {
         return $this->role === 'super_admin';
@@ -76,14 +58,8 @@ class AdminUser extends Authenticatable
         return $this->role === 'customer_support';
     }
 
-    public function isSalesOfficer(): bool
-    {
-        return $this->role === 'sales_officer';
-    }
-
     public function hasPermission(string $permission): bool
     {
-        // Super admin has all permissions
         if ($this->isSuperAdmin()) {
             return true;
         }
@@ -97,7 +73,6 @@ class AdminUser extends Authenticatable
 
     public function can($ability, $arguments = [])
     {
-        // Override Laravel's authorization to use our permission system
         if (is_string($ability)) {
             return $this->hasPermission($ability);
         }
