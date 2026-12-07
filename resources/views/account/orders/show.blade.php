@@ -227,6 +227,8 @@
         {{-- Financial breakdown --}}
         <x-marketplace.card title="Payment Summary">
             <dl class="space-y-2.5 text-sm">
+                {{-- Subtotal and item prices already include the hidden
+                     per-product service charge. Do not add a charge row. --}}
                 <div class="flex items-center justify-between">
                     <dt class="text-slate-600">Subtotal</dt>
                     <dd class="font-semibold text-slate-800">{{ format_currency($order->subtotal) }}</dd>

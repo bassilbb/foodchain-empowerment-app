@@ -29,6 +29,8 @@
         <div class="lg:col-span-2">
             <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
                 <h3 class="font-bold text-gray-900 mb-4">Order Items</h3>
+                {{-- unit_price/total_price already embed the hidden per-product
+                     service charge; no separate charge row belongs here. --}}
                 <div class="space-y-3">
                     @foreach ($order->items as $item)
                         <div class="flex gap-3 border-b border-gray-50 pb-3">

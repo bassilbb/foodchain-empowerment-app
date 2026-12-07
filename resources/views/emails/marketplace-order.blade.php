@@ -72,6 +72,8 @@
         @if ($order->items->count())
             <div class="items">
                 <h3 style="margin-top:0;">Items</h3>
+                {{-- Item totals already embed the hidden per-product service
+                     charge; never render a separate charge line. --}}
                 @foreach ($order->items as $item)
                     <div class="item-row">
                         <span class="item-name">{{ $item->product_name }} <span style="color:#6b7280;">x{{ $item->quantity }}</span></span>

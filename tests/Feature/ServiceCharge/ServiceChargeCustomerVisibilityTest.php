@@ -82,16 +82,19 @@ class ServiceChargeCustomerVisibilityTest extends TestCase
 
     private function addToCart(int $quantity = 1): void
     {
+        $this->addProductToCart($this->product, $quantity);
+    }
+
+    private function addProductToCart(Product $product, int $quantity = 1): void
+    {
         $this->actingAs($this->buyer)
             ->withSession(['marketplace_state' => 'Lagos'])
-            ->postJson(route('marketplace.cart.add'), ['product_id' => $this->product->id, 'quantity' => $quantity])
+            ->postJson(route('marketplace.cart.add'), ['product_id' => $product->id, 'quantity' => $quantity])
             ->assertOk();
     }
 
-    private function placeOrder(): Order
+    private function checkout(): void
     {
-        $this->addToCart(1);
-
         $this->actingAs($this->buyer)
             ->withSession(['marketplace_state' => 'Lagos'])
             ->post(route('marketplace.checkout.store'), [
@@ -99,6 +102,12 @@ class ServiceChargeCustomerVisibilityTest extends TestCase
                 'delivery_type' => 'home_delivery',
                 'delivery_state' => 'Lagos',
             ]);
+    }
+
+    private function placeOrder(): Order
+    {
+        $this->addToCart(1);
+        $this->checkout();
 
         return Order::firstOrFail();
     }
@@ -156,15 +165,56 @@ class ServiceChargeCustomerVisibilityTest extends TestCase
         $this->assertNoChargeLine($show->getContent(), 'order detail');
     }
 
-    public function test_invoice_hides_the_charge(): void
+    public function test_invoice_hides_the_charge_but_shows_the_embedded_price(): void
     {
         $order = $this->placeOrder();
 
         $response = $this->actingAs($this->buyer)
             ->get(route('account.orders.invoice', $order))
-            ->assertOk();
+            ->assertOk()
+            ->assertSee('₦21,000.00');
 
+        // 20,000 base + 5% hidden charge = the 21,000 unit price on the invoice.
+        $this->assertSame('21000.00', (string) $order->items()->firstOrFail()->unit_price);
+        $this->assertSame('21000.00', (string) $order->subtotal);
         $this->assertNoChargeLine($response->getContent(), 'invoice');
+    }
+
+    public function test_each_item_embeds_its_own_hidden_charge_on_the_order_invoice(): void
+    {
+        $second = Product::create([
+            'vendor_id' => $this->product->vendor_id,
+            'category_id' => $this->product->category_id,
+            'name' => 'Visibility Beans 2kg',
+            'slug' => 'visibility-beans-'.uniqid(),
+            'sku' => Product::generateSku(),
+            'price' => 10000,
+            'stock_quantity' => 100,
+            'low_stock_threshold' => 3,
+            'is_active' => true,
+        ]);
+
+        $this->addProductToCart($this->product, 1);
+        $this->addProductToCart($second, 1);
+        $this->checkout();
+
+        $order = Order::firstOrFail();
+
+        // Each line is priced from its own original price: 20,000 -> 21,000
+        // and 10,000 -> 10,500. The charges are never combined or compounded.
+        $items = $order->items()->orderBy('id')->get();
+        $this->assertSame('21000.00', (string) $items[0]->unit_price);
+        $this->assertSame('10500.00', (string) $items[1]->unit_price);
+        $this->assertSame('31500.00', (string) $order->subtotal);
+
+        $invoice = $this->actingAs($this->buyer)
+            ->get(route('account.orders.invoice', $order))
+            ->assertOk()
+            ->assertSee('₦21,000.00')
+            ->assertSee('₦10,500.00')
+            ->assertSee('₦31,500.00');
+
+        $this->assertNoChargeLine($invoice->getContent(), 'multi-item order invoice');
     }
 
     public function test_payment_request_view_hides_the_charge(): void
@@ -184,6 +234,7 @@ class ServiceChargeCustomerVisibilityTest extends TestCase
 
         $html = (new MarketplaceOrderMail($order, 'Order placed'))->render();
 
+        $this->assertStringContainsString('₦21,000.00', $html);
         $this->assertNoChargeLine($html, 'order email');
     }
 

@@ -67,6 +67,8 @@
             </div>
         </div>
 
+        {{-- Each stored unit_price/total_price already embeds the hidden
+             per-product service charge. Never render it as a separate row. --}}
         <table>
             <thead>
                 <tr>
