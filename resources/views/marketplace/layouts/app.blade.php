@@ -219,6 +219,7 @@
                 <ul class="space-y-2">
                     <li><a href="{{ route('marketplace.flash-sale') }}" class="hover:text-white">Flash Sales</a></li>
                     <li><a href="{{ route('marketplace.vendors') }}" class="hover:text-white">Our Vendors</a></li>
+                    <li><a href="{{ route('marketplace.partners') }}" class="hover:text-white">Our Partners</a></li>
                     <li><a href="{{ route('marketplace.loyalty.index') }}" class="hover:text-white">Loyalty Points</a></li>
                 </ul>
             </div>

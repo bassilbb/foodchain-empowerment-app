@@ -23,6 +23,7 @@ Route::prefix('shop')->name('marketplace.')->group(function () {
     Route::get('/autocomplete', [ShopController::class, 'autocomplete'])->name('autocomplete');
     Route::get('/state/{state}', [ShopController::class, 'setState'])->name('set-state');
     Route::get('/vendors', [ShopController::class, 'vendors'])->name('vendors');
+    Route::get('/partners', [ShopController::class, 'partners'])->name('partners');
     Route::get('/vendors/{vendor:slug}', [ShopController::class, 'vendor'])->name('vendor');
     Route::get('/brand/{brand:slug}', [ShopController::class, 'brand'])->name('brand');
     Route::get('/category/{category:slug}', [ShopController::class, 'category'])->name('category');

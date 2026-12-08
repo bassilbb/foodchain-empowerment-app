@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\ManualInvoiceReportController;
 use App\Http\Controllers\Admin\ManualPaymentController;
 use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\MarketplaceReportController;
+use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\PaymentSettingsController;
 use App\Http\Controllers\Admin\ProductPriceImportController;
 use App\Http\Controllers\Admin\ServiceChargeReportController;
@@ -160,6 +161,14 @@ Route::middleware(['admin'])->group(function () {
                 Route::get('/', [MarketplaceController::class, 'brands'])->name('index');
                 Route::post('/', [MarketplaceController::class, 'brandStore'])->name('store');
                 Route::put('/{brand}', [MarketplaceController::class, 'brandUpdate'])->name('update');
+            });
+
+            // Partners (public "Our Partners" section)
+            Route::prefix('partners')->name('partners.')->group(function () {
+                Route::get('/', [PartnerController::class, 'index'])->name('index');
+                Route::post('/', [PartnerController::class, 'store'])->name('store');
+                Route::put('/{partner}', [PartnerController::class, 'update'])->name('update');
+                Route::delete('/{partner}', [PartnerController::class, 'destroy'])->name('destroy');
             });
 
             // Coupons

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Marketplace;
 use App\Http\Controllers\Controller;
 use App\Models\Marketplace\Brand;
 use App\Models\Marketplace\Category;
+use App\Models\Marketplace\Partner;
 use App\Models\Marketplace\Product;
 use App\Models\Marketplace\Review;
 use App\Models\Marketplace\Vendor;
@@ -167,6 +168,16 @@ class ShopController extends Controller
         return view('marketplace.vendors', [
             'vendors' => $vendors,
             'title' => 'Our Vendors',
+        ]);
+    }
+
+    public function partners(Request $request)
+    {
+        $partners = Partner::active()->ordered()->get();
+
+        return view('marketplace.partners', [
+            'partners' => $partners,
+            'title' => 'Our Partners',
         ]);
     }
 
