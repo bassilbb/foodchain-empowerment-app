@@ -161,4 +161,25 @@ class AdminPartnerManagementTest extends TestCase
             ->assertSee('Visible Partner')
             ->assertDontSee('Hidden Partner');
     }
+
+    public function test_public_homepage_shows_active_partners_only(): void
+    {
+        Partner::create([
+            'name' => 'Homepage Partner',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        Partner::create([
+            'name' => 'Hidden Homepage Partner',
+            'sort_order' => 2,
+            'is_active' => false,
+        ]);
+
+        $this->get(route('marketplace.home'))
+            ->assertOk()
+            ->assertSee('Our Partners')
+            ->assertSee('Homepage Partner')
+            ->assertDontSee('Hidden Homepage Partner');
+    }
 }

@@ -31,6 +31,7 @@ class ShopController extends Controller
         $cartCount = auth()->check() ? $this->cartService->getCartCount(auth()->user()) : 0;
 
         return view('marketplace.home', array_merge($data, [
+            'partners' => Partner::active()->ordered()->get(),
             'cartCount' => $cartCount,
             'title' => 'FoodChain Marketplace',
         ]));

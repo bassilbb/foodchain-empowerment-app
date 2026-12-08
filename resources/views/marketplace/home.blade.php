@@ -244,6 +244,30 @@
         </section>
     @endif
 
+    {{-- Our Partners --}}
+    @if ($partners->isNotEmpty())
+        <section class="mb-10 rounded-[28px] bg-white border border-gray-100 shadow-[0_16px_45px_rgba(15,23,42,0.05)] p-6 md:p-8">
+            <div class="flex items-center justify-between mb-5 gap-4">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-600">Working together</p>
+                    <h2 class="text-lg md:text-xl font-bold text-gray-900 mt-1">Our Partners</h2>
+                </div>
+                <a href="{{ route('marketplace.partners') }}" class="text-emerald-700 text-sm font-semibold hover:underline whitespace-nowrap">View all →</a>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                @foreach ($partners as $partner)
+                    <div class="h-24 rounded-2xl bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-100/60 flex items-center justify-center overflow-hidden p-3" title="{{ $partner->name }}">
+                        @if ($partner->logoSrc())
+                            <img src="{{ $partner->logoSrc() }}" alt="{{ $partner->name }}" class="max-h-16 max-w-full object-contain" loading="lazy">
+                        @else
+                            <span class="text-emerald-700 text-2xl font-extrabold">{{ strtoupper(substr($partner->name, 0, 1)) }}</span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     {{-- Promo banner --}}
     <section class="rounded-[28px] bg-gradient-to-r from-emerald-800 to-emerald-600 p-6 md:p-8 mb-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-[0_18px_50px_rgba(16,185,129,0.25)]">
         <div>
