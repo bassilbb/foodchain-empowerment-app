@@ -5,12 +5,51 @@ use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ManualInvoicePublicController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\User\PaymentController as UserPaymentController;
 use Illuminate\Support\Facades\Route;
 
-// The marketplace storefront is the public home of the application.
-Route::redirect('/', '/shop');
+// Public marketing website.
+Route::view('/', 'landing')->name('landing');
+Route::view('/gallery', 'gallery')->name('gallery');
+Route::view('/team', 'team')->name('team');
+Route::view('/sponsor', 'sponsor')->name('sponsor');
+Route::view('/supplier', 'supplier')->name('supplier');
+Route::view('/rider', 'rider')->name('rider');
+Route::get('/blog', [BlogController::class, 'index'])->name('blog');
+Route::get('/blog_details/{slug?}', [BlogController::class, 'show'])->name('blog_details');
+Route::view('/csr', 'csr')->name('csr');
+Route::view('/franchise', 'franchice')->name('franchise');
+Route::view('/franchice', 'franchice');
+
+// Informational / legal pages
+foreach ([
+    'privacy' => 'pages.privacy',
+    'terms' => 'pages.terms',
+    'cookies' => 'pages.cookies',
+    'compliance' => 'pages.compliance',
+    'help' => 'pages.help',
+    'faq' => 'pages.faq',
+    'community' => 'pages.community',
+    'affiliate' => 'pages.affiliate',
+] as $path => $name) {
+    Route::view('/'.$path, 'pages.info', ['page' => $path])->name($name);
+}
+
+// Sitemap and crawler rules.
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
+
+// Landing page forms.
+Route::post('/sponsor', [LandingController::class, 'sponsor'])->name('landing.sponsor');
+Route::post('/supplier', [LandingController::class, 'supplier'])->name('landing.supplier');
+Route::post('/rider', [LandingController::class, 'rider'])->name('landing.rider');
+Route::post('/contact', [LandingController::class, 'contact'])->name('landing.contact');
+Route::post('/newsletter', [LandingController::class, 'newsletter'])->name('landing.newsletter');
 
 // Guest Routes (Not authenticated)
 Route::middleware('guest')->group(function () {
