@@ -23,6 +23,8 @@ class DatabaseSeeder extends Seeder
             PickupLocationSeeder::class,
             SettingsSeeder::class,
             NigerianStateSeeder::class,
+            BlogPostSeeder::class,
+            PartnerSeeder::class,
             MarketplaceSeeder::class,
             FumiStoreSeeder::class,
             OpeyemiSeeder::class,

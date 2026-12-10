@@ -23,6 +23,12 @@ class BlackButcherSeeder extends Seeder
 {
     private const EMAIL = 'Sayoade114@gmail.com';
 
+    /** Every cut is stocked in 1kg, 5kg and 10kg packs. */
+    private const WEIGHT_VARIANTS = [1, 5, 10];
+
+    /** Flat naira discount applied to the bigger packs. */
+    private const PACK_DISCOUNTS = [5 => 1000, 10 => 2000];
+
     private const PHONE = '+234 707 414 7180';
 
     private const DESCRIPTION = 'The Black Butcher is a Nigerian meat supply company specialising in the sourcing, processing and distribution of high-quality beef and cow products.
@@ -215,63 +221,91 @@ Our commitment is to provide customers with quality meat products, consistent su
 
             $states = NigerianState::active()->get(['id']);
 
-            foreach ($this->products as $index => $entry) {
-                $slug = $this->uniqueSlug($entry['slug'], $vendor->id);
+            foreach ($this->products as $entry) {
+                // Convert any legacy single-weight product ("Normal Beef")
+                // into its 1kg variant so re-seeding does not leave a
+                // duplicate behind. Its id, image and state prices survive.
+                $legacy = Product::where('vendor_id', $vendor->id)
+                    ->where('name', $entry['name'])
+                    ->first();
 
-                $product = Product::updateOrCreate(
-                    ['vendor_id' => $vendor->id, 'name' => $entry['name']],
-                    [
-                        'category_id' => $category->id,
-                        'slug' => $slug,
-                        'sku' => $this->uniqueSku($index + 1),
-                        'unit' => $entry['unit'],
-                        'price' => $entry['price'],
-                        'member_price' => null,
-                        'stock_quantity' => 100,
-                        'low_stock_threshold' => 10,
-                        'description' => $entry['description'],
-                        'storage_instructions' => 'Keep refrigerated below 4°C and cook thoroughly before eating.',
-                        'country_of_origin' => 'Nigeria',
-                        'is_active' => true,
-                        'is_featured' => false,
-                        'approval_status' => 'approved',
-                        'approved_at' => now(),
-                    ]
-                );
-
-                // Never overwrite an uploaded photo; only refresh the
-                // generated placeholder that ships with the catalogue.
-                if (! $product->images()->where('is_placeholder', false)->exists()) {
-                    $product->images()->where('is_placeholder', true)->delete();
-
-                    $product->images()->create([
-                        'image_path' => ProductPlaceholder::store($product->slug, $product->name, $category->slug),
-                        'is_primary' => true,
-                        'is_placeholder' => true,
-                        'sort_order' => 1,
+                if ($legacy) {
+                    $legacy->update([
+                        'name' => $entry['name'].' 1kg',
+                        'slug' => $this->uniqueSlug($entry['slug'].'-1kg', $vendor->id),
+                        'sku' => 'BB-'.strtoupper(preg_replace('/[^a-z0-9]+/i', '-', $entry['slug'])).'-1KG',
+                        'weight' => 1,
+                        'weight_unit' => 'kg',
                     ]);
                 }
 
-                // Flat state pricing: the owner supplied one national price
-                // list, so every state resolves to the same base price.
-                $rows = $states->map(fn ($state) => [
-                    'product_id' => $product->id,
-                    'state_id' => $state->id,
-                    'price' => $entry['price'],
-                    'is_active' => true,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ])->all();
+                foreach (self::WEIGHT_VARIANTS as $weight) {
+                    $name = $entry['name'].' '.$weight.'kg';
+                    $slug = $this->uniqueSlug($entry['slug'].'-'.$weight.'kg', $vendor->id);
+                    // Pack price = per-kg price × weight, less a flat bulk
+                    // discount (₦1,000 on 5kg, ₦2,000 on 10kg).
+                    $fullPrice = $entry['price'] * $weight;
+                    $discount = self::PACK_DISCOUNTS[$weight] ?? 0;
+                    $unitPrice = $fullPrice - $discount;
 
-                foreach (array_chunk($rows, 150) as $chunk) {
-                    ProductStatePrice::upsert($chunk, ['product_id', 'state_id'], ['price', 'is_active', 'updated_at']);
+                    $product = Product::updateOrCreate(
+                        ['vendor_id' => $vendor->id, 'name' => $name],
+                        [
+                            'category_id' => $category->id,
+                            'slug' => $slug,
+                            'sku' => 'BB-'.strtoupper(preg_replace('/[^a-z0-9]+/i', '-', $entry['slug'])).'-'.$weight.'KG',
+                            'unit' => 'kg',
+                            'weight' => $weight,
+                            'weight_unit' => 'kg',
+                            'price' => $fullPrice,
+                            'discount_price' => $discount > 0 ? $unitPrice : null,
+                            'member_price' => null,
+                            'stock_quantity' => 100,
+                            'low_stock_threshold' => 10,
+                            'description' => $entry['description'],
+                            'storage_instructions' => 'Keep refrigerated below 4°C and cook thoroughly before eating.',
+                            'country_of_origin' => 'Nigeria',
+                            'is_active' => true,
+                            'is_featured' => false,
+                            'approval_status' => 'approved',
+                            'approved_at' => now(),
+                        ]
+                    );
+
+                    // Never overwrite an uploaded photo; only refresh the
+                    // generated placeholder that ships with the catalogue.
+                    if (! $product->images()->where('is_placeholder', false)->exists()) {
+                        $product->images()->where('is_placeholder', true)->delete();
+
+                        $product->images()->create([
+                            'image_path' => ProductPlaceholder::store($product->slug, $product->name, $category->slug),
+                            'is_primary' => true,
+                            'is_placeholder' => true,
+                            'sort_order' => 1,
+                        ]);
+                    }
+
+                    // Flat state pricing: the owner supplied one national price
+                    // list, so every state resolves to the same base price.
+                    $rows = $states->map(fn ($state) => [
+                        'product_id' => $product->id,
+                        'state_id' => $state->id,
+                        'price' => $unitPrice,
+                        'is_active' => true,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ])->all();
+
+                    foreach (array_chunk($rows, 150) as $chunk) {
+                        ProductStatePrice::upsert($chunk, ['product_id', 'state_id'], ['price', 'is_active', 'updated_at']);
+                    }
                 }
             }
 
             return $temporaryPassword;
         });
 
-        $this->command?->info('Black Butcher seeded: '.count($this->products).' products (vendor slug: black-butcher).');
+        $this->command?->info('Black Butcher seeded: '.(count($this->products) * count(self::WEIGHT_VARIANTS)).' products (vendor slug: black-butcher).');
 
         if ($temporaryPassword) {
             $this->command?->warn('Vendor login: '.self::EMAIL.' / temporary password: '.$temporaryPassword);
