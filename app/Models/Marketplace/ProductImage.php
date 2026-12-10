@@ -35,6 +35,15 @@ class ProductImage extends Model
             return '/'.ltrim($path, '/');
         }
 
+        // Marketplace product images stored in storage/app/public/marketplace/products/
+        // Serve them via the storage disk (requires storage:link or serve-logo route)
+        // Check if file exists in public/storage first (after storage:link)
+        $publicPath = public_path('storage/'.$path);
+        if (file_exists($publicPath)) {
+            return '/storage/'.$path;
+        }
+
+        // Fall back to serve-logo route for files in storage/app/public/
         return '/serve-logo/'.ltrim($path, '/');
     }
 }

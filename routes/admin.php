@@ -12,12 +12,15 @@ use App\Http\Controllers\Admin\ManualInvoiceReportController;
 use App\Http\Controllers\Admin\ManualPaymentController;
 use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\MarketplaceReportController;
+use App\Http\Controllers\Admin\PageContentController;
 use App\Http\Controllers\Admin\PartnerController;
 use App\Http\Controllers\Admin\PaymentSettingsController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProductPriceImportController;
 use App\Http\Controllers\Admin\ServiceChargeReportController;
 use App\Http\Controllers\Admin\ServiceChargeSettingsController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\TeamMemberController;
 use Illuminate\Support\Facades\Route;
 
 // Admin Login (no guest middleware — accessible to all)
@@ -66,6 +69,36 @@ Route::middleware(['admin'])->group(function () {
             Route::post('/', [ManualPaymentController::class, 'storeBankAccount'])->name('store');
             Route::put('/{bankAccount}', [ManualPaymentController::class, 'updateBankAccount'])->name('update');
             Route::delete('/{bankAccount}', [ManualPaymentController::class, 'deleteBankAccount'])->name('destroy');
+        });
+
+        // Page Content Management
+        Route::prefix('page-contents')->name('admin.page-contents.')->group(function () {
+            Route::get('/', [PageContentController::class, 'index'])->name('index');
+            Route::get('/{page}/edit', [PageContentController::class, 'edit'])->name('edit');
+            Route::put('/{page}', [PageContentController::class, 'update'])->name('update');
+            Route::put('/{page}/toggle', [PageContentController::class, 'toggle'])->name('toggle');
+            Route::post('/seed', [PageContentController::class, 'seed'])->name('seed');
+        });
+
+        // Team Members
+        Route::prefix('team-members')->name('admin.team-members.')->group(function () {
+            Route::get('/', [TeamMemberController::class, 'index'])->name('index');
+            Route::get('/create', [TeamMemberController::class, 'create'])->name('create');
+            Route::post('/', [TeamMemberController::class, 'store'])->name('store');
+            Route::get('/{team_member}/edit', [TeamMemberController::class, 'edit'])->name('edit');
+            Route::put('/{team_member}', [TeamMemberController::class, 'update'])->name('update');
+            Route::put('/{team_member}/toggle', [TeamMemberController::class, 'toggle'])->name('toggle');
+            Route::delete('/{team_member}', [TeamMemberController::class, 'destroy'])->name('destroy');
+        });
+
+        // Blog Posts
+        Route::prefix('posts')->name('admin.posts.')->group(function () {
+            Route::get('/', [PostController::class, 'index'])->name('index');
+            Route::get('/create', [PostController::class, 'create'])->name('create');
+            Route::post('/', [PostController::class, 'store'])->name('store');
+            Route::get('/{post}/edit', [PostController::class, 'edit'])->name('edit');
+            Route::put('/{post}', [PostController::class, 'update'])->name('update');
+            Route::delete('/{post}', [PostController::class, 'destroy'])->name('destroy');
         });
 
         // Store reporting.
@@ -122,6 +155,8 @@ Route::middleware(['admin'])->group(function () {
                 Route::post('/{product}/toggle', [MarketplaceController::class, 'productToggle'])->name('toggle');
                 Route::post('/{product}/approve', [MarketplaceController::class, 'productApprove'])->name('approve');
                 Route::post('/{product}/reject', [MarketplaceController::class, 'productReject'])->name('reject');
+                Route::delete('/{product}/images/{image}', [MarketplaceController::class, 'productImageDestroy'])->name('images.destroy');
+                Route::post('/{product}/images/{image}/primary', [MarketplaceController::class, 'productImageMakePrimary'])->name('images.primary');
             });
 
             // Vendors

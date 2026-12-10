@@ -25,6 +25,7 @@ use App\Models\NigerianState;
 use App\Services\AuditService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class MarketplaceController extends Controller
@@ -203,6 +204,7 @@ class MarketplaceController extends Controller
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
             'images.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'make_primary' => 'nullable|boolean',
         ]);
 
         $oldPrice = round((float) $product->price, 2);
@@ -232,7 +234,17 @@ class MarketplaceController extends Controller
         }
 
         if ($request->hasFile('images')) {
-            $hasRealPrimary = $product->images()->where('is_placeholder', false)->where('is_primary', true)->exists();
+            // When the admin ticks "set uploaded image as primary", clear the
+            // current primary so the first newly uploaded image takes over.
+            if ($request->boolean('make_primary')) {
+                $product->images()->update(['is_primary' => false]);
+            }
+
+            $hasRealPrimary = $request->boolean('make_primary')
+                ? false
+                : $product->images()->where('is_placeholder', false)->where('is_primary', true)->exists();
+
+            $nextSortOrder = (int) $product->images()->max('sort_order') + 1;
 
             foreach ($request->file('images') as $index => $image) {
                 $path = $image->store('marketplace/products/'.$product->id, 'public');
@@ -244,7 +256,7 @@ class MarketplaceController extends Controller
                     'image_path' => $path,
                     'is_primary' => $isPrimary,
                     'is_placeholder' => false,
-                    'sort_order' => $product->images()->count() + $index,
+                    'sort_order' => $nextSortOrder + $index,
                 ]);
 
                 if ($isPrimary) {
@@ -255,6 +267,73 @@ class MarketplaceController extends Controller
         }
 
         return back()->with('success', 'Product updated.');
+    }
+
+    public function productImageDestroy(Product $product, ProductImage $image)
+    {
+        abort_unless($image->product_id === $product->id, 404);
+
+        $imageId = $image->id;
+        $wasPrimary = (bool) $image->is_primary;
+        $path = $image->image_path;
+        $isPlaceholder = (bool) $image->is_placeholder;
+
+        $image->delete();
+
+        if (! $isPlaceholder && $path && Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
+
+        // Never leave the gallery without a primary image.
+        if ($wasPrimary) {
+            $this->promoteFallbackPrimaryImage($product);
+        }
+
+        AuditService::log(
+            'product.image.delete',
+            $product,
+            ['image_id' => $imageId, 'image_path' => $path],
+            'Image removed from product "'.$product->name.'".',
+        );
+
+        return back()->with('success', 'Image deleted.');
+    }
+
+    public function productImageMakePrimary(Product $product, ProductImage $image)
+    {
+        abort_unless($image->product_id === $product->id, 404);
+
+        DB::transaction(function () use ($product, $image) {
+            $product->images()->where('id', '!=', $image->id)->update(['is_primary' => false]);
+            $image->update(['is_primary' => true]);
+        });
+
+        AuditService::log(
+            'product.image.primary',
+            $product,
+            ['image_id' => $image->id, 'image_path' => $image->image_path],
+            'Primary image changed for product "'.$product->name.'".',
+        );
+
+        return back()->with('success', 'Primary image updated.');
+    }
+
+    /**
+     * Promote another gallery image after the primary one is deleted.
+     * Real (uploaded) images win over generated placeholders.
+     */
+    private function promoteFallbackPrimaryImage(Product $product): void
+    {
+        $next = $product->images()
+            ->where('is_placeholder', false)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->first()
+            ?? $product->images()->orderBy('sort_order')->orderBy('id')->first();
+
+        if ($next) {
+            $next->update(['is_primary' => true]);
+        }
     }
 
     public function productStatePricesUpdate(Request $request, Product $product)

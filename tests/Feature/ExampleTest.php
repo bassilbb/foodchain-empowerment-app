@@ -28,12 +28,14 @@ class ExampleTest extends TestCase
             'logo_url' => 'https://cdn.example.com/acme.png',
             'website_url' => 'https://acme.example.com',
             'is_active' => true,
+            'status' => 'published',
         ]);
 
         Partner::create([
             'name' => 'Hidden Landing Partner',
             'logo_url' => 'https://cdn.example.com/hidden.png',
             'is_active' => false,
+            'status' => 'draft',
         ]);
 
         $this->get('/')

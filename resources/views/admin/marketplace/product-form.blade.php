@@ -148,12 +148,28 @@
                 <div>
                     <label class="form-label">Add Images</label>
                     <input type="file" name="images[]" accept="image/*" multiple class="form-input">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 8px;">
+                        <input type="checkbox" name="make_primary" value="1" {{ old('make_primary') ? 'checked' : '' }}>
+                        <span style="font-size: 13px; color: #475569;">Set the uploaded image as the primary image</span>
+                    </label>
+                    <p style="font-size: 12px; color: #94a3b8; margin: 6px 0 0 0;">JPEG/PNG/WebP, max 2MB each. Use the buttons under a photo to delete it or make it the primary image.</p>
                     @if($product->images->count())
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+                    <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px;">
                         @foreach($product->images as $image)
-                        <div style="text-align: center;">
+                        <div style="text-align: center; width: 92px;">
                             <img src="{{ $image->url }}" alt="" onerror="this.onerror=null;this.src='/images/product-placeholder.svg';" style="width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 2px solid {{ $image->is_primary ? '#10b981' : '#e2e8f0' }};">
-                            @if($image->is_primary)<div style="font-size: 11px; color: #059669; font-weight: 600;">Primary</div>@endif
+                            @if($image->is_placeholder)
+                            <div style="font-size: 10px; color: #94a3b8; margin-top: 2px;">Placeholder</div>
+                            @endif
+                            @if($image->is_primary)
+                            <div style="font-size: 11px; color: #059669; font-weight: 600; margin-top: 2px;">Primary</div>
+                            @else
+                            <button type="submit" form="make-primary-{{ $image->id }}" title="Use this photo as the primary image"
+                                    style="margin-top: 4px; font-size: 11px; font-weight: 600; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 2px 6px; cursor: pointer;">Make primary</button>
+                            @endif
+                            <button type="submit" form="delete-image-{{ $image->id }}" title="Delete this photo"
+                                    onclick="return confirm('Delete this image? This cannot be undone.');"
+                                    style="margin-top: 4px; font-size: 11px; font-weight: 600; color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 2px 6px; cursor: pointer;">Delete</button>
                         </div>
                         @endforeach
                     </div>
@@ -176,6 +192,21 @@
                 <a href="{{ route('admin.marketplace.products.show', $product) }}" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
+
+        {{-- Standalone action forms for image delete / make-primary. They live
+             outside the edit form because HTML forms cannot be nested; the
+             gallery buttons above target them via the `form` attribute. --}}
+        @foreach($product->images as $image)
+        <form id="delete-image-{{ $image->id }}" method="POST"
+              action="{{ route('admin.marketplace.products.images.destroy', [$product, $image]) }}" style="display: none;">
+            @csrf
+            @method('DELETE')
+        </form>
+        <form id="make-primary-{{ $image->id }}" method="POST"
+              action="{{ route('admin.marketplace.products.images.primary', [$product, $image]) }}" style="display: none;">
+            @csrf
+        </form>
+        @endforeach
     </div>
 
     <div class="form-card" style="margin-top: 20px;">

@@ -67,6 +67,14 @@
                 <input type="checkbox" name="is_active" value="1" checked>
                 <span style="font-weight: 500; color: #475569;">Active</span>
             </label>
+            <div style="width: 180px;">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-input">
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="unpublished">Unpublished</option>
+                </select>
+            </div>
             <button type="submit" class="btn btn-primary">Create Partner</button>
         </form>
     </div>
@@ -117,7 +125,14 @@
                     @endif
                 </td>
                 <td><span class="badge badge-primary">{{ $partner->sort_order }}</span></td>
-                <td><span class="badge {{ $partner->is_active ? 'badge-success' : 'badge-error' }}">{{ $partner->is_active ? 'Active' : 'Inactive' }}</span></td>
+                <td>
+                    <span class="badge {{ $partner->is_active ? 'badge-success' : 'badge-error' }}">
+                        {{ $partner->is_active ? 'Active' : 'Inactive' }}
+                    </span>
+                    <span class="badge {{ $partner->status === 'published' ? 'badge-success' : ($partner->status === 'draft' ? 'badge-warning' : 'badge-secondary') }}" style="margin-left: 4px;">
+                        {{ ucfirst($partner->status) }}
+                    </span>
+                </td>
                 <td>
                     <button type="button" class="action-link" onclick="toggleEdit({{ $partner->id }})">Edit</button>
                     <form method="POST" action="{{ route('admin.marketplace.partners.destroy', $partner) }}" style="display: inline;" onsubmit="return confirm('Remove this partner?');">
@@ -160,6 +175,14 @@
                             <input type="checkbox" name="is_active" value="1" {{ $partner->is_active ? 'checked' : '' }}>
                             <span style="font-weight: 500; color: #475569;">Active</span>
                         </label>
+                        <div style="width: 160px;">
+                            <label class="form-label">Status</label>
+                            <select name="status" class="form-input">
+                                <option value="draft" {{ $partner->status === 'draft' ? 'selected' : '' }}>Draft</option>
+                                <option value="published" {{ $partner->status === 'published' ? 'selected' : '' }}>Published</option>
+                                <option value="unpublished" {{ $partner->status === 'unpublished' ? 'selected' : '' }}>Unpublished</option>
+                            </select>
+                        </div>
                         @if($partner->logo_path)
                         <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding-bottom: 10px;">
                             <input type="checkbox" name="remove_logo" value="1">

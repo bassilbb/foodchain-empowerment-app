@@ -530,7 +530,7 @@
                 @php
                     $landingPartners = collect();
                     if (\Illuminate\Support\Facades\Schema::hasTable('marketplace_partners')) {
-                        $landingPartners = \App\Models\Marketplace\Partner::active()->ordered()->get();
+                        $landingPartners = \App\Models\Marketplace\Partner::active()->published()->ordered()->get();
                     }
                     $fallbackPartners = ['partnermain.jpeg', 'imagesse.png', 'imagelands.jpg', 'imagesland.png', 'imagesleds.png', 'imageslogo.png'];
                 @endphp

@@ -29,6 +29,7 @@ class PartnerController extends Controller
             'description' => $data['description'] ?? null,
             'sort_order' => $data['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active'),
+            'status' => $data['status'] ?? 'draft',
         ]);
 
         return back()->with('success', 'Partner created.');
@@ -60,6 +61,7 @@ class PartnerController extends Controller
             'description' => $data['description'] ?? null,
             'sort_order' => $data['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active'),
+            'status' => $data['status'] ?? 'draft',
         ]);
 
         return back()->with('success', 'Partner updated.');
@@ -82,6 +84,7 @@ class PartnerController extends Controller
             'website_url' => 'nullable|url|max:2048',
             'description' => 'nullable|string|max:2000',
             'sort_order' => 'nullable|integer|min:0',
+            'status' => 'nullable|in:draft,published,unpublished',
             'remove_logo' => 'nullable|boolean',
         ]);
     }

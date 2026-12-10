@@ -147,12 +147,14 @@ class AdminPartnerManagementTest extends TestCase
             'description' => 'Shown on the public page.',
             'sort_order' => 1,
             'is_active' => true,
+            'status' => 'published',
         ]);
 
         Partner::create([
             'name' => 'Hidden Partner',
             'sort_order' => 2,
             'is_active' => false,
+            'status' => 'draft',
         ]);
 
         $this->get(route('marketplace.partners'))
@@ -168,12 +170,14 @@ class AdminPartnerManagementTest extends TestCase
             'name' => 'Homepage Partner',
             'sort_order' => 1,
             'is_active' => true,
+            'status' => 'published',
         ]);
 
         Partner::create([
             'name' => 'Hidden Homepage Partner',
             'sort_order' => 2,
             'is_active' => false,
+            'status' => 'draft',
         ]);
 
         $this->get(route('marketplace.home'))
