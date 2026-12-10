@@ -49,8 +49,35 @@ class OrderService
             }
         }
 
-        $weight = $cartItems->sum(fn ($item) => (float) $item->product->weight * $item->quantity);
+        $weight = $this->cartService->totalWeightInKg($cartItems);
 
+        // Calculate Black Butcher specific delivery if applicable
+        $hasBlackButcherProducts = $this->cartService->hasBlackButcherProducts($user);
+        $blackButcherTotalWeight = $hasBlackButcherProducts
+            ? $this->cartService->getBlackButcherTotalWeight($user)
+            : 0.0;
+        $blackButcherDeliveryLocation = $data['black_butcher_delivery_location']
+            ?? session('black_butcher_delivery_location');
+        $blackButcherDeliveryLocation = $blackButcherDeliveryLocation
+            ? strtolower(trim((string) $blackButcherDeliveryLocation))
+            : null;
+        $blackButcherDeliveryFee = 0.0;
+        $blackButcherDeliveryInfo = null;
+
+        if ($hasBlackButcherProducts) {
+            if (! in_array($blackButcherDeliveryLocation, ['island', 'mainland'], true)) {
+                return [
+                    'success' => false,
+                    'message' => 'Please select a delivery location (Island or Mainland) for Black Butcher products.',
+                ];
+            }
+
+            $blackButcherDeliveryInfo = $this->deliveryService->calculateBlackButcherDeliveryFee(
+                $blackButcherDeliveryLocation,
+                $blackButcherTotalWeight
+            );
+            $blackButcherDeliveryFee = $blackButcherDeliveryInfo['delivery_fee'];
+        }
         // A cart can sit for days, so warn about lines that have become
         // unbuyable before the shopper fills in the form.
         $unavailableItems = $cartItems
@@ -62,16 +89,23 @@ class OrderService
             ->values()
             ->all();
 
-        $delivery = $this->deliveryService->calculate([
-            'state' => $data['delivery_state'] ?? 'Lagos',
-            'lga' => $data['delivery_lga'] ?? null,
-            'delivery_type' => $data['delivery_type'] ?? 'home_delivery',
-            'subtotal' => $subtotal - $couponDiscount,
-            'weight' => $weight,
-            'user' => $user,
-        ]);
+        // Isolate non-Black Butcher items so Black Butcher products are not double-charged standard delivery
+        $nonBlackButcherItems = $cartItems->filter(fn ($item) => ! $this->cartService->isBlackButcherProduct($item->product));
+        $nonBlackButcherWeight = $this->cartService->totalWeightInKg($nonBlackButcherItems);
+        $nonBlackButcherSubtotal = $nonBlackButcherItems->sum(fn ($item) => (float) ($item->product->effective_price ?? $item->product->price ?? 0) * $item->quantity);
 
-        $shippingFee = (float) $delivery['delivery_fee'];
+        $delivery = $nonBlackButcherItems->isNotEmpty()
+            ? $this->deliveryService->calculate([
+                'state' => $data['delivery_state'] ?? 'Lagos',
+                'lga' => $data['delivery_lga'] ?? null,
+                'delivery_type' => $data['delivery_type'] ?? 'home_delivery',
+                'subtotal' => max(0, $nonBlackButcherSubtotal - $couponDiscount),
+                'weight' => $nonBlackButcherWeight,
+                'user' => $user,
+            ])
+            : ['delivery_fee' => 0.0, 'estimated_delivery_date' => null];
+
+        $shippingFee = (float) $delivery['delivery_fee'] + $blackButcherDeliveryFee;
 
         // The per-product charge is already embedded in the prices returned by
         // CartService/MarketplacePricingService. Keeping these legacy keys at
@@ -97,6 +131,11 @@ class OrderService
             'total' => round($total, 2),
             'wallet_balance' => (float) $user->wallet_balance,
             'points_to_earn' => $this->loyaltyService->pointsForAmount($total),
+            'has_black_butcher_products' => $hasBlackButcherProducts,
+            'black_butcher_total_weight' => $blackButcherTotalWeight,
+            'black_butcher_delivery_location' => $blackButcherDeliveryLocation,
+            'black_butcher_delivery_fee' => $blackButcherDeliveryFee,
+            'black_butcher_delivery_info' => $blackButcherDeliveryInfo,
         ];
     }
 
@@ -169,6 +208,9 @@ class OrderService
                     'bulk_order_id' => $data['bulk_order_id'] ?? null,
                     'note' => $data['note'] ?? null,
                     'meta' => ['customer_note' => $data['note'] ?? null, 'pricing_state' => mp_state()],
+                    'black_butcher_delivery_location' => $checkout['black_butcher_delivery_location'] ?? null,
+                    'black_butcher_total_weight' => $checkout['black_butcher_total_weight'] ?? 0,
+                    'black_butcher_delivery_fee' => $checkout['black_butcher_delivery_fee'] ?? 0,
                 ]);
 
                 $verifiedSubtotal = 0.0;

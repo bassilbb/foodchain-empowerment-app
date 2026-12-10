@@ -4,6 +4,7 @@ namespace App\Services\Marketplace;
 
 use App\Models\Marketplace\CartItem;
 use App\Models\Marketplace\Product;
+use App\Models\Marketplace\Vendor;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -103,8 +104,11 @@ class CartService
             'success' => true,
             'message' => 'Cart updated.',
             'cart_count' => $this->getCartCount($user),
+            'quantity' => $quantity,
             'line_total' => $this->priceFor($item->product) * $quantity,
             'subtotal' => $this->getSubtotal($user),
+            'black_butcher_total_weight' => $this->getBlackButcherTotalWeight($user),
+            'black_butcher_items' => $this->blackButcherItemWeights($user),
         ];
     }
 
@@ -119,6 +123,8 @@ class CartService
             'message' => 'Item removed from cart.',
             'cart_count' => $this->getCartCount($user),
             'subtotal' => $this->getSubtotal($user),
+            'black_butcher_total_weight' => $this->getBlackButcherTotalWeight($user),
+            'black_butcher_items' => $this->blackButcherItemWeights($user),
         ];
     }
 
@@ -158,5 +164,120 @@ class CartService
     public function clear(User $user): void
     {
         CartItem::where('user_id', $user->id)->delete();
+    }
+
+    /**
+     * Actual weight (in kg) of ONE unit of a product.
+     *
+     * Uses the product's own `weight` / `weight_unit` columns when they are
+     * set. Many Black Butcher beef products (e.g. "Beef 10kg") were created
+     * with those columns empty/null, so for Black Butcher products only,
+     * weight is also read from the product name/unit — "10kg beef" = 10,
+     * "5kg beef" = 5, "1kg beef" = 1. Without this fallback the Black
+     * Butcher total weight came out as 0.00kg and free delivery (150kg+)
+     * never triggered.
+     *
+     * The name fallback is deliberately limited to Black Butcher products:
+     * other vendors' products (e.g. "Premium Rice 5kg" with no weight set)
+     * must keep counting as 0kg for the standard delivery weight surcharge,
+     * exactly as they did before.
+     */
+    public function unitWeightInKg(?Product $product): float
+    {
+        if (! $product) {
+            return 0.0;
+        }
+
+        $weight = (float) ($product->weight ?? 0);
+
+        if ($weight > 0) {
+            $unit = strtolower(trim((string) ($product->weight_unit ?? 'kg')));
+
+            return match (true) {
+                in_array($unit, ['g', 'gram', 'grams'], true) => $weight / 1000,
+                in_array($unit, ['t', 'tonne', 'tonnes', 'ton'], true) => $weight * 1000,
+                default => $weight,
+            };
+        }
+
+        if (! $this->isBlackButcherProduct($product)) {
+            return 0.0;
+        }
+
+        foreach ([$product->name ?? '', $product->unit ?? ''] as $text) {
+            if (preg_match('/(\d+(?:\.\d+)?)\s*(kg|kilograms?)\b/i', (string) $text, $m)) {
+                return (float) $m[1];
+            }
+        }
+
+        // Products sold by the kilogram ("Normal Beef", "Goat Meat", ...) store
+        // the unit as "kg" with no separate weight, so one cart unit already
+        // represents one kilogram. Without this the total weight stays at 0kg.
+        $unit = strtolower(trim((string) ($product->unit ?? '')));
+        if (in_array($unit, ['kg', 'kilogram', 'kilograms'], true)) {
+            return 1.0;
+        }
+
+        return 0.0;
+    }
+
+    /**
+     * Get total weight (kg) of Black Butcher products in cart:
+     * each product's actual unit weight × quantity purchased, summed together.
+     * e.g. 10 × 10kg units + 10 × 5kg units = 150kg.
+     */
+    public function getBlackButcherTotalWeight(User $user): float
+    {
+        return $this->getCart($user)
+            ->filter(fn ($item) => $this->isBlackButcherProduct($item->product))
+            ->sum(fn ($item) => $this->unitWeightInKg($item->product) * $item->quantity);
+    }
+
+    /**
+     * Per-product weight data for Black Butcher cart rows, so the cart page
+     * can refresh each line ("Weight: x kg × qty = total kg") without a reload.
+     *
+     * @return array<int, array{unit_weight: float, quantity: int, total_weight: float}>
+     */
+    public function blackButcherItemWeights(User $user): array
+    {
+        return $this->getCart($user)
+            ->filter(fn ($item) => $this->isBlackButcherProduct($item->product))
+            ->mapWithKeys(function ($item) {
+                $unit = $this->unitWeightInKg($item->product);
+
+                return [$item->product_id => [
+                    'unit_weight' => $unit,
+                    'quantity' => (int) $item->quantity,
+                    'total_weight' => $unit * $item->quantity,
+                ]];
+            })
+            ->all();
+    }
+
+    /**
+     * Same total (kg) for an already-loaded cart collection.
+     */
+    public function totalWeightInKg(\Illuminate\Support\Collection $items, bool $blackButcherOnly = false): float
+    {
+        return $items
+            ->filter(fn ($item) => $item->product && (! $blackButcherOnly || $this->isBlackButcherProduct($item->product)))
+            ->sum(fn ($item) => $this->unitWeightInKg($item->product) * $item->quantity);
+    }
+
+    /**
+     * Check if cart has any Black Butcher products.
+     */
+    public function hasBlackButcherProducts(User $user): bool
+    {
+        return $this->getCart($user)->contains(fn ($item) => $this->isBlackButcherProduct($item->product));
+    }
+
+    /**
+     * Check if a product belongs to Black Butcher vendor.
+     */
+    public function isBlackButcherProduct(?Product $product): bool
+    {
+        return optional($product?->vendor)->slug === 'black-butcher';
     }
 }

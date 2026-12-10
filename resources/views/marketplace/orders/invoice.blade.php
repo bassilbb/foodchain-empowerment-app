@@ -34,10 +34,19 @@
 </head>
 <body>
     <div class="invoice">
+        @php
+            $brandingCompany = \App\Support\InvoiceBranding::companyDetails();
+            $logoUrl = \App\Support\InvoiceBranding::logoUrl();
+        @endphp
         <div class="header">
-            <div>
-                <div class="logo">{{ app_name() }} <span style="color:#d97706;">Marketplace</span></div>
-                <p style="color:#6b7280; margin-top:4px;">Invoice for online food marketplace purchase</p>
+            <div style="display: flex; align-items: center; gap: 14px;">
+                @if($logoUrl)
+                    <img src="{{ $logoUrl }}" alt="{{ $brandingCompany['name'] }}" style="max-height: 50px; max-width: 160px; object-fit: contain;">
+                @endif
+                <div>
+                    <div class="logo">{{ app_name() }} <span style="color:#d97706;">Marketplace</span></div>
+                    <p style="color:#6b7280; margin-top:4px;">Invoice for online food marketplace purchase</p>
+                </div>
             </div>
             <div class="meta">
                 <h1>INVOICE</h1>
@@ -49,7 +58,7 @@
             </div>
         </div>
 
-        <div class="billing">
+<div class="billing">
             <div class="box">
                 <h3>Billed To</h3>
                 <p><strong>{{ $order->user->name ?? 'Customer' }}</strong><br>
@@ -66,6 +75,20 @@
                 </p>
             </div>
         </div>
+
+        {{-- Black Butcher Delivery Details --}}
+        @if ($order->black_butcher_delivery_location)
+        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; margin: 16px 0;">
+            <h3 style="color: #065f46; font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Black Butcher Delivery</h3>
+            <div style="display: flex; justify-content: space-between; gap: 24px;">
+                <div>
+                    <p style="color: #047857; margin: 2px 0;"><strong>Location:</strong> {{ ucfirst($order->black_butcher_delivery_location) }}</p>
+                    <p style="color: #047857; margin: 2px 0;"><strong>Total Weight:</strong> {{ rtrim(rtrim(number_format($order->black_butcher_total_weight, 2), '0'), '.') }} kg</p>
+                    <p style="color: #047857; margin: 2px 0;"><strong>Delivery Fee:</strong> ₦{{ number_format($order->black_butcher_delivery_fee, 2) }}</p>
+                </div>
+            </div>
+        </div>
+        @endif
 
         {{-- Each stored unit_price/total_price already embeds the hidden
              per-product service charge. Never render it as a separate row. --}}

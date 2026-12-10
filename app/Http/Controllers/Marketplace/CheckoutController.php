@@ -28,6 +28,7 @@ class CheckoutController extends Controller
 
         $data = $this->orderService->buildCheckoutData($user, $request->only([
             'coupon_code', 'delivery_state', 'delivery_lga', 'delivery_type', 'pickup_location',
+            'black_butcher_delivery_location', 'black_butcher_total_weight',
         ]));
 
         if (! $data['success']) {
@@ -65,31 +66,65 @@ class CheckoutController extends Controller
             'state' => 'required|string',
             'lga' => 'nullable|string',
             'delivery_type' => 'required|string',
+            'black_butcher_delivery_location' => 'nullable|string|in:island,mainland',
+            'black_butcher_total_weight' => 'nullable|numeric|min:0',
         ]);
 
         $user = auth()->user();
+        $cartItems = $this->cartService->getCart($user);
         $subtotal = $this->cartService->getSubtotal($user);
-        $weight = $this->cartService->getCart($user)->sum(fn ($item) => (float) $item->product->weight * $item->quantity);
 
-        $result = $this->deliveryService->calculate([
-            'state' => $request->input('state'),
-            'lga' => $request->input('lga'),
-            'delivery_type' => $request->input('delivery_type'),
-            'subtotal' => $subtotal,
-            'weight' => $weight,
-            'user' => $user,
-        ]);
+        $nonBlackButcherItems = $cartItems->filter(fn ($item) => ! $this->cartService->isBlackButcherProduct($item->product));
+        $nonBlackButcherWeight = $this->cartService->totalWeightInKg($nonBlackButcherItems);
+        $nonBlackButcherSubtotal = $nonBlackButcherItems->sum(fn ($item) => (float) ($item->product->effective_price ?? $item->product->price ?? 0) * $item->quantity);
+
+        $result = $nonBlackButcherItems->isNotEmpty()
+            ? $this->deliveryService->calculate([
+                'state' => $request->input('state'),
+                'lga' => $request->input('lga'),
+                'delivery_type' => $request->input('delivery_type'),
+                'subtotal' => $nonBlackButcherSubtotal,
+                'weight' => $nonBlackButcherWeight,
+                'user' => $user,
+            ])
+            : ['delivery_fee' => 0.0, 'estimated_days' => null, 'estimated_delivery_date' => null];
+
+        $blackButcherFee = 0.0;
+        $blackButcherInfo = null;
+        $blackButcherMessage = null;
+        $hasBlackButcher = $this->cartService->hasBlackButcherProducts($user);
+        $bbLocation = $request->input('black_butcher_delivery_location')
+            ?? session('black_butcher_delivery_location');
+        $bbLocation = $bbLocation ? strtolower(trim((string) $bbLocation)) : null;
+
+        if ($hasBlackButcher && in_array($bbLocation, ['island', 'mainland'], true)) {
+            // Backend is the source of truth for weight: always calculate
+            // from the cart (actual unit weight × quantity). A client-posted
+            // black_butcher_total_weight is ignored so it cannot be tampered
+            // with to claim free delivery below 150kg.
+            $bbWeight = $this->cartService->getBlackButcherTotalWeight($user);
+            $blackButcherInfo = $this->deliveryService->calculateBlackButcherDeliveryFee(
+                $bbLocation,
+                $bbWeight
+            );
+            $blackButcherFee = $blackButcherInfo['delivery_fee'];
+            $blackButcherMessage = $blackButcherInfo['message'] ?? null;
+        }
+
+        $totalDeliveryFee = (float) $result['delivery_fee'] + $blackButcherFee;
 
         return response()->json([
-            'delivery_fee' => (float) $result['delivery_fee'],
+            'delivery_fee' => $totalDeliveryFee,
             'service_charge' => 0,
             'service_charge_rate' => 0,
             'estimated_days' => $result['estimated_days'],
             'estimated_delivery_date' => $result['estimated_delivery_date'] ?? null,
-            'total' => round($subtotal + (float) $result['delivery_fee'], 2),
+            'total' => round($subtotal + $totalDeliveryFee, 2),
+            'black_butcher_delivery_fee' => $blackButcherFee,
+            'black_butcher_delivery_location' => $bbLocation,
+            'black_butcher_message' => $blackButcherMessage,
         ]);
     }
-
     public function applyCoupon(Request $request)
     {
         $request->validate(['coupon_code' => 'required|string']);
@@ -134,6 +169,8 @@ class CheckoutController extends Controller
             'pickup_location' => 'nullable|string|max:255',
             'delivery_notes' => 'nullable|string|max:1000',
             'note' => 'nullable|string|max:1000',
+            'black_butcher_delivery_location' => 'nullable|string|in:island,mainland',
+            'black_butcher_total_weight' => 'nullable|numeric|min:0',
         ], [
             'payment_method.in' => 'The selected payment method is not available. Please choose another method.',
         ]);

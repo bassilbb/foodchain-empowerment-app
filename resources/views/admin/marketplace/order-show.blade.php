@@ -91,6 +91,16 @@
                 <span style="color: #64748b;">Delivery Type</span>
                 <span style="font-weight: 600; color: #1e293b;">{{ ucwords(str_replace('_', ' ', $order->delivery_type ?? '—')) }}</span>
             </div>
+            @if($order->black_butcher_delivery_location)
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
+                <span style="color: #065f46; font-weight: 600;">Black Butcher Delivery</span>
+                <span style="font-weight: 600; color: #059669;">{{ ucfirst($order->black_butcher_delivery_location) }} ({{ rtrim(rtrim(number_format($order->black_butcher_total_weight ?? 0, 2), '0'), '.') }} kg)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
+                <span style="color: #065f46;">Black Butcher Delivery Fee</span>
+                <span style="font-weight: 600; color: #059669;">{{ $order->black_butcher_delivery_fee > 0 ? format_currency($order->black_butcher_delivery_fee) : 'FREE DELIVERY' }}</span>
+            </div>
+            @endif
             <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9;">
                 <span style="color: #64748b;">Delivery Address</span>
                 <span style="font-weight: 600; color: #1e293b; text-align: right; max-width: 60%;">{{ $order->delivery_address ?? '—' }}</span>
@@ -129,6 +139,15 @@
             <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9;">
                 <span style="color: #64748b;">Shipping</span><span style="font-weight: 600; color: #1e293b;">{{ format_currency($order->shipping_fee) }}</span>
             </div>
+            @if($order->black_butcher_delivery_fee > 0)
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
+                <span style="color: #065f46;">Black Butcher Delivery Fee</span><span style="font-weight: 600; color: #059669;">{{ format_currency($order->black_butcher_delivery_fee) }}</span>
+            </div>
+            @elseif($order->black_butcher_delivery_location && $order->black_butcher_delivery_fee === 0)
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
+                <span style="color: #065f46;">Black Butcher Delivery Fee</span><span style="font-weight: 600; color: #059669;">FREE DELIVERY</span>
+            </div>
+            @endif
             <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9;">
                 <span style="color: #64748b;">Wallet Applied</span><span style="font-weight: 600; color: #1e293b;">{{ format_currency($order->wallet_amount) }}</span>
             </div>

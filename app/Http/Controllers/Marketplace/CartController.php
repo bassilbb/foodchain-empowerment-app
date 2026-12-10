@@ -4,25 +4,41 @@ namespace App\Http\Controllers\Marketplace;
 
 use App\Http\Controllers\Controller;
 use App\Services\Marketplace\CartService;
+use App\Services\Marketplace\MarketplaceDeliveryService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
     public function __construct(
         private CartService $cartService,
+        private MarketplaceDeliveryService $deliveryService,
     ) {
     }
 
     public function index()
     {
         $user = auth()->user();
+        $cartItems = $this->cartService->getCart($user);
+        $hasBlackButcher = $this->cartService->hasBlackButcherProducts($user);
+        $blackButcherWeight = $hasBlackButcher ? $this->cartService->getBlackButcherTotalWeight($user) : 0;
+        
+        // Get saved delivery location from session
+        $savedLocation = session('black_butcher_delivery_location');
+        $deliveryFee = $hasBlackButcher && $savedLocation 
+            ? $this->deliveryService->calculateBlackButcherDeliveryFee($savedLocation, $blackButcherWeight)['delivery_fee']
+            : 0;
 
         return view('marketplace.cart', [
-            'cartItems' => $this->cartService->getCart($user),
+            'cartItems' => $cartItems,
             'savedItems' => $this->cartService->getSavedItems($user),
             'subtotal' => $this->cartService->getSubtotal($user),
             'cartCount' => $this->cartService->getCartCount($user),
             'title' => 'Shopping Cart',
+            'hasBlackButcherProducts' => $hasBlackButcher,
+            'blackButcherTotalWeight' => $blackButcherWeight,
+            'blackButcherItemWeights' => $this->cartService->blackButcherItemWeights($user),
+            'blackButcherDeliveryLocation' => $savedLocation,
+            'blackButcherDeliveryFee' => $deliveryFee,
         ]);
     }
 
@@ -104,5 +120,32 @@ class CartController extends Controller
     public function count()
     {
         return response()->json(['count' => $this->cartService->getCartCount(auth()->user())]);
+    }
+
+    public function setBlackButcherDeliveryLocation(Request $request)
+    {
+        $request->validate([
+            'location' => 'required|in:island,mainland',
+        ]);
+
+        $location = $request->string('location')->toString();
+        
+        // Store in session
+        session(['black_butcher_delivery_location' => $location]);
+
+        $user = auth()->user();
+        $hasBlackButcher = $this->cartService->hasBlackButcherProducts($user);
+        $blackButcherWeight = $hasBlackButcher ? $this->cartService->getBlackButcherTotalWeight($user) : 0;
+        
+        $deliveryInfo = $this->deliveryService->calculateBlackButcherDeliveryFee($location, $blackButcherWeight);
+
+        return response()->json([
+            'success' => true,
+            'delivery_fee' => $deliveryInfo['delivery_fee'],
+            'is_free' => $deliveryInfo['is_free'],
+            'message' => $deliveryInfo['message'],
+            'location' => $location,
+            'total_weight' => $blackButcherWeight,
+        ]);
     }
 }

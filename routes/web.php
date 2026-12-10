@@ -66,7 +66,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Logout (accessible to authenticated users)
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::match(['GET', 'POST'], '/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Auth helpers retained for the shared account layout.
 Route::middleware('auth')->group(function () {

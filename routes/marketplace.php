@@ -42,6 +42,7 @@ Route::middleware(['auth', 'membership'])->prefix('marketplace')->name('marketpl
         Route::post('/save-for-later', [CartController::class, 'saveForLater'])->name('save-for-later');
         Route::post('/move-to-cart', [CartController::class, 'moveToCart'])->name('move-to-cart');
         Route::get('/count', [CartController::class, 'count'])->name('count');
+        Route::post('/delivery-location', [CartController::class, 'setBlackButcherDeliveryLocation'])->name('delivery-location');
     });
 
     // Checkout

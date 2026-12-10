@@ -37,11 +37,37 @@
 
     <form method="POST" action="{{ route('marketplace.checkout.store') }}" id="checkout-form">
         @csrf
+        @if (isset($data['has_black_butcher_products']) && $data['has_black_butcher_products'])
+            <input type="hidden" name="black_butcher_delivery_location" id="black-butcher-delivery-location" value="{{ $data['black_butcher_delivery_location'] ?? '' }}">
+            <input type="hidden" name="black_butcher_total_weight" value="{{ $data['black_butcher_total_weight'] ?? 0 }}">
+        @endif
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-6">
                 {{-- Delivery --}}
                 <div class="bg-white rounded-2xl shadow-[0_18px_45px_rgba(15,23,42,0.06)] border border-gray-100 p-6">
                     <h3 class="font-bold text-gray-900 mb-4">1. Delivery Details</h3>
+                    @if (isset($data['has_black_butcher_products']) && $data['has_black_butcher_products'])
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-6">
+                            <p class="text-sm font-semibold text-emerald-800">Black Butcher Products in Cart</p>
+                            <div class="grid grid-cols-2 gap-4 mt-2 text-sm">
+                                <div>
+                                    <span class="text-gray-500">Total Weight:</span>
+                                    <span class="font-bold text-gray-900 ml-2">{{ rtrim(rtrim(number_format($data['black_butcher_total_weight'], 2), '0'), '.') }} kg</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Delivery Location:</span>
+                                    <span class="font-bold text-gray-900 ml-2" id="bb-checkout-location-display">{{ $data['black_butcher_delivery_location'] ? ucfirst($data['black_butcher_delivery_location']) : 'Not selected' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500">Delivery Fee:</span>
+                                    <span class="font-bold text-gray-900 ml-2" id="bb-checkout-fee-display">{{ $data['black_butcher_delivery_fee'] > 0 ? '₦' . number_format($data['black_butcher_delivery_fee'], 2) : ($data['black_butcher_delivery_fee'] === 0 && $data['black_butcher_delivery_location'] ? 'FREE DELIVERY' : 'Select location in cart') }}</span>
+                                </div>
+                                @if ($data['black_butcher_delivery_info'] && $data['black_butcher_delivery_info']['message'])
+                                    <div class="col-span-2 text-xs text-emerald-600 mt-1">{{ $data['black_butcher_delivery_info']['message'] }}</div>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Delivery Method *</label>
@@ -160,18 +186,21 @@
                         @endforeach
                     </div>
 
-                    <div class="space-y-2 text-sm">
+<div class="space-y-2 text-sm">
                         <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>₦{{ number_format($data['subtotal'], 2) }}</span></div>
                         @if ($data['coupon_discount'] > 0)
                             <div class="flex justify-between text-emerald-600"><span>Coupon ({{ $data['coupon_code'] }})</span><span>-₦{{ number_format($data['coupon_discount'], 2) }}</span></div>
+                        @endif
+                        @if (isset($data['has_black_butcher_products']) && $data['has_black_butcher_products'])
+                            <div class="border-t border-gray-100 pt-3 space-y-2">
+                                <div class="flex justify-between text-gray-700 font-medium"><span>Black Butcher Total Weight</span><span>{{ rtrim(rtrim(number_format($data['black_butcher_total_weight'], 2), '0'), '.') }} kg</span></div>
+                                <div class="flex justify-between text-gray-600"><span>Black Butcher Delivery ({{ ucfirst($data['black_butcher_delivery_location']) }})</span><span id="bb-checkout-fee-display">{{ $data['black_butcher_delivery_fee'] > 0 ? '₦' . number_format($data['black_butcher_delivery_fee'], 2) : 'FREE DELIVERY' }}</span></div>
+                            </div>
                         @endif
                         <div class="flex justify-between text-gray-600"><span>Delivery</span><span id="checkout-delivery-fee">₦{{ number_format($data['shipping_fee'], 2) }}</span></div>
                     </div>
 
                     <div class="border-t border-gray-100 mt-4 pt-4 flex justify-between items-center">
-                        <span class="font-bold text-gray-900">Total</span>
-                        <span class="font-extrabold text-emerald-700 text-lg" id="checkout-total">₦{{ number_format($data['total'], 2) }}</span>
-                    </div>
 
                     <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
                         <span>⭐</span> You'll earn <strong>{{ $data['points_to_earn'] }} loyalty points</strong> on this order
@@ -253,10 +282,19 @@
         async function updateDelivery() {
             const type = deliveryType.value;
             const state = deliveryState.value;
+            const payload = { state, delivery_type: type };
+            
+            // Include Black Butcher delivery data if applicable
+            const bbLocationInput = document.getElementById('black-butcher-delivery-location');
+            if (bbLocationInput && bbLocationInput.value) {
+                payload.black_butcher_delivery_location = bbLocationInput.value;
+                payload.black_butcher_total_weight = document.querySelector('input[name="black_butcher_total_weight"]')?.value || 0;
+            }
+            
             const res = await fetch('{{ route("marketplace.checkout.estimate") }}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
-                body: JSON.stringify({ state, delivery_type: type })
+                body: JSON.stringify(payload)
             });
             const data = await res.json();
             if (data.delivery_fee !== undefined) {
@@ -264,6 +302,30 @@
                 const baseTotal = {{ (float) $data['subtotal'] }};
                 const newTotal = baseTotal + Number(data.delivery_fee) - {{ (float) $data['coupon_discount'] }};
                 document.getElementById('checkout-total').textContent = '₦' + newTotal.toLocaleString(undefined, { minimumFractionDigits: 2 });
+            }
+            // Update Black Butcher specific display if present in response
+            if (data.black_butcher_delivery_fee !== undefined) {
+                const feeEl = document.getElementById('bb-checkout-fee-display');
+                if (feeEl) {
+                    feeEl.textContent = data.black_butcher_delivery_fee > 0 
+                        ? '₦' + Number(data.black_butcher_delivery_fee).toLocaleString(undefined, { minimumFractionDigits: 2 })
+                        : (data.black_butcher_delivery_fee === 0 ? 'FREE DELIVERY' : 'Select location in cart');
+                }
+                if (data.black_butcher_delivery_location) {
+                    const locEl = document.getElementById('bb-checkout-location-display');
+                    if (locEl) locEl.textContent = data.black_butcher_delivery_location.charAt(0).toUpperCase() + data.black_butcher_delivery_location.slice(1);
+                }
+                if (data.black_butcher_message) {
+                    let msgEl = document.getElementById('bb-checkout-message');
+                    if (!msgEl) {
+                        msgEl = document.createElement('div');
+                        msgEl.id = 'bb-checkout-message';
+                        msgEl.className = 'col-span-2 text-xs text-emerald-600 mt-1';
+                        const grid = document.querySelector('#bb-checkout-location-display')?.closest('.grid');
+                        if (grid) grid.appendChild(msgEl);
+                    }
+                    msgEl.textContent = data.black_butcher_message;
+                }
             }
         }
         deliveryType.addEventListener('change', updateDelivery);

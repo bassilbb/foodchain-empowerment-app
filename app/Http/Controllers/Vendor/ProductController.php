@@ -86,7 +86,10 @@ class ProductController extends Controller
             'price_desc' => $query->orderBy('price', 'desc'),
             'stock' => $query->orderBy('stock_quantity'),
             'sold' => $query->orderByDesc('sold_count'),
-            default => $query->latest(),
+            // Group a product's pack sizes (1kg / 5kg / 10kg) together with a
+            // stable alphabetical default. Newest-first hid older packs on
+            // later pages, so vendors thought those variants were missing.
+            default => $query->orderBy('name'),
         };
 
         $products = $query->paginate(15)->withQueryString();

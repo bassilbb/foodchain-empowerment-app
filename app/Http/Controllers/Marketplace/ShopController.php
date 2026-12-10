@@ -31,7 +31,7 @@ class ShopController extends Controller
         $cartCount = auth()->check() ? $this->cartService->getCartCount(auth()->user()) : 0;
 
         return view('marketplace.home', array_merge($data, [
-            'partners' => Partner::active()->ordered()->get(),
+            'partners' => Partner::active()->published()->ordered()->get(),
             'cartCount' => $cartCount,
             'title' => 'FoodChain Marketplace',
         ]));
@@ -174,7 +174,7 @@ class ShopController extends Controller
 
     public function partners(Request $request)
     {
-        $partners = Partner::active()->ordered()->get();
+        $partners = Partner::active()->published()->ordered()->get();
 
         return view('marketplace.partners', [
             'partners' => $partners,
@@ -186,8 +186,11 @@ class ShopController extends Controller
     {
         abort_unless($vendor->isApproved(), 404);
 
+        // Default to name order so every pack size of a cut (1kg / 5kg / 10kg)
+        // sits together. Sorting by newest first pushed older 1kg packs onto a
+        // later page, making them look missing from the storefront.
         $products = Product::active()->with('category', 'images')->where('vendor_id', $vendor->id)
-            ->filter(['sort' => $request->input('sort')])
+            ->filter(['sort' => $request->input('sort', 'name_asc')])
             ->paginate(24)
             ->withQueryString();
 

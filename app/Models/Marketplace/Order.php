@@ -22,6 +22,7 @@ class Order extends Model
         'bulk_order_id', 'refund_amount', 'loyalty_points_earned', 'note',
         'meta', 'cancelled_at', 'refunded_at', 'delivered_at',
         'payment_gateway', 'paid_at',
+        'black_butcher_delivery_location', 'black_butcher_total_weight', 'black_butcher_delivery_fee',
     ];
 
     protected $casts = [
@@ -42,6 +43,8 @@ class Order extends Model
         'delivered_at' => 'datetime',
         'paid_at' => 'datetime',
         'meta' => 'array',
+        'black_butcher_total_weight' => 'decimal:2',
+        'black_butcher_delivery_fee' => 'decimal:2',
     ];
 
     public const STATUSES = [

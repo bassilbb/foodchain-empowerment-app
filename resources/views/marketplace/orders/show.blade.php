@@ -176,7 +176,7 @@
                 </div>
             @endif
 
-            <div class="bg-white rounded-2xl shadow-sm p-6">
+<div class="bg-white rounded-2xl shadow-sm p-6">
                 <h3 class="font-bold text-gray-900 mb-3">Delivery Details</h3>
                 <div class="space-y-1 text-sm text-gray-600">
                     <p><strong class="text-gray-800">{{ ucwords(str_replace('_', ' ', $order->delivery_type)) }}</strong></p>
@@ -184,6 +184,15 @@
                     @if ($order->delivery_city)<p>{{ $order->delivery_city }}, {{ $order->delivery_state }}</p>@endif
                     @if ($order->pickup_location)<p>Pickup: {{ $order->pickup_location }}</p>@endif
                     @if ($order->estimated_delivery_date)<p class="mt-2">Est. delivery: <strong>{{ $order->estimated_delivery_date->format('d M Y') }}</strong></p>@endif
+                    {{-- Black Butcher delivery details --}}
+                    @if ($order->black_butcher_delivery_location)
+                        <div class="mt-3 p-3 bg-emerald-50 rounded-lg border border-emerald-100">
+                            <p class="font-semibold text-emerald-800">Black Butcher Delivery</p>
+                            <p class="text-sm text-emerald-700">Location: <strong>{{ ucfirst($order->black_butcher_delivery_location) }}</strong></p>
+                            <p class="text-sm text-emerald-700">Total Weight: <strong>{{ rtrim(rtrim(number_format($order->black_butcher_total_weight, 2), '0'), '.') }} kg</strong></p>
+                            <p class="text-sm text-emerald-700">Delivery Fee: <strong>₦{{ number_format($order->black_butcher_delivery_fee, 2) }}</strong></p>
+                        </div>
+                    @endif
                 </div>
             </div>
 
