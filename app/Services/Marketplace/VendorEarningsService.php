@@ -2,6 +2,7 @@
 
 namespace App\Services\Marketplace;
 
+use App\Models\Marketplace\Order;
 use App\Models\Marketplace\OrderItem;
 use App\Models\Marketplace\Vendor;
 use App\Models\Marketplace\VendorPayout;
@@ -98,6 +99,42 @@ class VendorEarningsService
             'available' => $available,
             'items_sold' => (int) ($aggregate->units ?? 0),
             'order_count' => (int) ($aggregate->orders ?? 0),
+        ];
+    }
+
+    /**
+     * Commission the platform is still owed on sales that have not completed.
+     *
+     * "Pending" means the order is still in flight (not yet delivered) and has
+     * not been voided. The commission only becomes collectable once the sale is
+     * successful, so this is what the vendor will owe after delivery.
+     *
+     * The vendor-owned gross (line total minus the embedded service charge) and
+     * the vendor's own rate are used — the same figures as `summary()` — so the
+     * card reconciles with the payout ledger instead of hardcoding 10%.
+     *
+     * @return array{amount: float, orders: int, units: int}
+     */
+    public function pendingCommission(): array
+    {
+        $row = OrderItem::query()
+            ->join('marketplace_orders as o', 'o.id', '=', 'marketplace_order_items.order_id')
+            ->join('marketplace_vendors as v', 'v.id', '=', 'marketplace_order_items.vendor_id')
+            ->leftJoin('service_charge_transactions as sct', 'sct.order_item_id', '=', 'marketplace_order_items.id')
+            ->whereNotIn('o.status', array_merge(Order::VOID_STATUSES, ['delivered']))
+            ->where(function ($query) {
+                $query->whereNull('marketplace_order_items.status')
+                    ->orWhere('marketplace_order_items.status', '!=', 'delivered');
+            })
+            ->selectRaw('COALESCE(SUM(('.$this->grossExpression().') * v.commission_rate / 100), 0) as amount')
+            ->selectRaw('COUNT(DISTINCT marketplace_order_items.order_id) as orders')
+            ->selectRaw('COALESCE(SUM(marketplace_order_items.quantity), 0) as units')
+            ->first();
+
+        return [
+            'amount' => round((float) ($row->amount ?? 0), 2),
+            'orders' => (int) ($row->orders ?? 0),
+            'units' => (int) ($row->units ?? 0),
         ];
     }
 

@@ -71,6 +71,18 @@
             <span class="stat-badge warning">{{ number_format($pendingReviews) }} reviews</span>
         </div>
     </div>
+
+    <div class="stat-card info">
+        <div class="stat-icon pink">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        </div>
+        <p class="stat-label">Pending Commission</p>
+        <p class="stat-value">{{ format_currency($pendingCommission['amount']) }}</p>
+        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="stat-badge warning">{{ number_format($pendingCommission['orders']) }} {{ \Illuminate\Support\Str::plural('order', $pendingCommission['orders']) }} in progress</span>
+            <a href="{{ route('admin.reports.vendors') }}" class="action-link">10% on delivery →</a>
+        </div>
+    </div>
 </div>
 
 <!-- Charts Row -->

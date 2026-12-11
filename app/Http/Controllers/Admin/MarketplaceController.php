@@ -23,6 +23,7 @@ use App\Models\Marketplace\ProductStatePrice;
 use App\Models\AdminAuditLog;
 use App\Models\NigerianState;
 use App\Services\AuditService;
+use App\Services\Marketplace\VendorEarningsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -57,6 +58,9 @@ class MarketplaceController extends Controller
 
         $statusCounts = Order::select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
 
+        // Vendor commission still to be collected once in-progress orders are delivered.
+        $pendingCommission = app(VendorEarningsService::class)->pendingCommission();
+
         $salesChartData = $salesData->map(fn ($row) => [
             'date' => (string) $row->date,
             'orders' => (int) $row->orders,
@@ -66,7 +70,8 @@ class MarketplaceController extends Controller
         return view('admin.marketplace.dashboard', compact(
             'totalRevenue', 'orderCount', 'pendingOrders', 'productCount', 'vendorCount',
             'customerCount', 'avgOrderValue', 'salesData', 'salesChartData', 'topProducts', 'recentOrders',
-            'lowStockCount', 'pendingReviews', 'pendingVendors', 'openBulkOrders', 'statusCounts'
+            'lowStockCount', 'pendingReviews', 'pendingVendors', 'openBulkOrders', 'statusCounts',
+            'pendingCommission'
         ));
     }
 
