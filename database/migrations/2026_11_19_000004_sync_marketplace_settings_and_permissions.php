@@ -7,41 +7,6 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Settings keys left behind by features that have been removed.
-     *
-     * @var array<int, string>
-     */
-    private array $obsoleteSettings = [
-        'membership_fee',
-        'starter_pack_price',
-        'enable_auto_renewal',
-        'renewal_reminder_days',
-        'silver_distribution_frequency',
-        'gold_distribution_frequency',
-        'emerald_distribution_frequency',
-        'min_referrals_for_discretionary',
-        'max_discretionary_value',
-        'enable_quarterly_bonus',
-        'distribution_notice_days',
-        'notify_on_distribution',
-        'notify_on_referral',
-        'referral_bonus_amount',
-        'min_referral_for_bonus',
-        'voucher_expiry_days',
-        'min_voucher_amount',
-        'max_voucher_amount',
-        'voucher_validity_hours',
-        'module_referrals',
-        'module_distributions',
-        'module_food_assistance',
-        'module_food_support',
-        'module_food_loans',
-        'module_unions',
-        'module_quarterly_benefits',
-        'module_incidents',
-    ];
-
-    /**
      * Permissions required by the remaining marketplace administration screens.
      *
      * @var array<string, array{name: string, module: string}>
@@ -60,10 +25,6 @@ return new class extends Migration
 
     public function up(): void
     {
-        if (Schema::hasTable('settings')) {
-            DB::table('settings')->whereIn('key', $this->obsoleteSettings)->delete();
-        }
-
         if (! Schema::hasTable('admin_permissions') || ! Schema::hasTable('admin_role_permissions')) {
             return;
         }
