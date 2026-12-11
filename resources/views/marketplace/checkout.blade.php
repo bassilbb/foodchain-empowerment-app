@@ -186,7 +186,7 @@
                         @endforeach
                     </div>
 
-<div class="space-y-2 text-sm">
+                    <div class="space-y-2 text-sm">
                         <div class="flex justify-between text-gray-600"><span>Subtotal</span><span>₦{{ number_format($data['subtotal'], 2) }}</span></div>
                         @if ($data['coupon_discount'] > 0)
                             <div class="flex justify-between text-emerald-600"><span>Coupon ({{ $data['coupon_code'] }})</span><span>-₦{{ number_format($data['coupon_discount'], 2) }}</span></div>
@@ -194,13 +194,16 @@
                         @if (isset($data['has_black_butcher_products']) && $data['has_black_butcher_products'])
                             <div class="border-t border-gray-100 pt-3 space-y-2">
                                 <div class="flex justify-between text-gray-700 font-medium"><span>Black Butcher Total Weight</span><span>{{ rtrim(rtrim(number_format($data['black_butcher_total_weight'], 2), '0'), '.') }} kg</span></div>
-                                <div class="flex justify-between text-gray-600"><span>Black Butcher Delivery ({{ ucfirst($data['black_butcher_delivery_location']) }})</span><span id="bb-checkout-fee-display">{{ $data['black_butcher_delivery_fee'] > 0 ? '₦' . number_format($data['black_butcher_delivery_fee'], 2) : 'FREE DELIVERY' }}</span></div>
+                                <div class="flex justify-between text-gray-600"><span>Black Butcher Delivery ({{ ucfirst($data['black_butcher_delivery_location']) }})</span><span data-bb-checkout-fee>{{ $data['black_butcher_delivery_fee'] > 0 ? '₦' . number_format($data['black_butcher_delivery_fee'], 2) : 'FREE DELIVERY' }}</span></div>
                             </div>
                         @endif
                         <div class="flex justify-between text-gray-600"><span>Delivery</span><span id="checkout-delivery-fee">₦{{ number_format($data['shipping_fee'], 2) }}</span></div>
                     </div>
 
                     <div class="border-t border-gray-100 mt-4 pt-4 flex justify-between items-center">
+                        <span class="font-bold text-gray-900">Total</span>
+                        <span class="font-extrabold text-emerald-700 text-lg" id="checkout-total">₦{{ number_format($data['total'], 2) }}</span>
+                    </div>
 
                     <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
                         <span>⭐</span> You'll earn <strong>{{ $data['points_to_earn'] }} loyalty points</strong> on this order
@@ -305,12 +308,13 @@
             }
             // Update Black Butcher specific display if present in response
             if (data.black_butcher_delivery_fee !== undefined) {
-                const feeEl = document.getElementById('bb-checkout-fee-display');
-                if (feeEl) {
-                    feeEl.textContent = data.black_butcher_delivery_fee > 0 
-                        ? '₦' + Number(data.black_butcher_delivery_fee).toLocaleString(undefined, { minimumFractionDigits: 2 })
-                        : (data.black_butcher_delivery_fee === 0 ? 'FREE DELIVERY' : 'Select location in cart');
-                }
+                const feeText = data.black_butcher_delivery_fee > 0
+                    ? '₦' + Number(data.black_butcher_delivery_fee).toLocaleString(undefined, { minimumFractionDigits: 2 })
+                    : (data.black_butcher_delivery_fee === 0 ? 'FREE DELIVERY' : 'Select location in cart');
+
+                document.querySelectorAll('#bb-checkout-fee-display, [data-bb-checkout-fee]').forEach(el => {
+                    el.textContent = feeText;
+                });
                 if (data.black_butcher_delivery_location) {
                     const locEl = document.getElementById('bb-checkout-location-display');
                     if (locEl) locEl.textContent = data.black_butcher_delivery_location.charAt(0).toUpperCase() + data.black_butcher_delivery_location.slice(1);

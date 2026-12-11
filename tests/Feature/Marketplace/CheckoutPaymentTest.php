@@ -10,6 +10,7 @@ use App\Models\Marketplace\ProductStatePrice;
 use App\Models\Marketplace\Vendor;
 use App\Models\NigerianState;
 use App\Models\Payment;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Marketplace\MarketplacePricingService;
 use App\Services\PaymentService;
@@ -135,6 +136,32 @@ class CheckoutPaymentTest extends TestCase
         $item = $this->buyer->cartItems()->first();
         $this->assertNotNull($item);
         $this->assertEquals(24200.00, $item->line_total);
+    }
+
+    /**
+     * The checkout summary used to lose its mark-up: the "Total" row was
+     * empty and the payment block was nested inside the flex row, so shoppers
+     * could not see the amount or the submit button. Guard the whole submit
+     * block here.
+     */
+    public function test_checkout_page_shows_order_total_and_place_order_button(): void
+    {
+        Setting::set('payment_methods.cash', '1');
+
+        $this->addToCart(2);
+
+        $response = $this->actingAs($this->buyer)
+            ->withSession(['marketplace_state' => 'Lagos'])
+            ->get(route('marketplace.checkout.index'))
+            ->assertOk();
+
+        $data = $response->viewData('data');
+
+        $response->assertSee('name="payment_method"', false)
+            ->assertSee('id="place-order-btn"', false)
+            ->assertSee('id="checkout-total"', false)
+            ->assertSeeInOrder(['id="checkout-total"', 'id="place-order-btn"'], false)
+            ->assertSee(number_format($data['total'], 2));
     }
 
     private function withLagosPrice(int $price = 11500): void
