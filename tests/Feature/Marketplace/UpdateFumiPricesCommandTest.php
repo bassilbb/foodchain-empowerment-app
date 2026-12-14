@@ -99,6 +99,78 @@ class UpdateFumiPricesCommandTest extends TestCase
         $this->assertSame(2, ProductPriceHistory::where('vendor_id', $vendor->id)->count());
     }
 
+    public function test_it_targets_existing_vendor_by_slug_when_email_is_null(): void
+    {
+        $this->seedStates();
+
+        $user = User::factory()->create(['is_active' => true]);
+        $vendor = Vendor::create([
+            'user_id' => $user->id,
+            'name' => 'Fumi Store',
+            'slug' => 'fumi-store',
+            'business_name' => 'Fumi Store',
+            'status' => 'approved',
+            'email' => null,
+            'commission_rate' => 10,
+        ]);
+        $category = Category::create(['name' => 'Groceries', 'slug' => 'groceries', 'is_active' => true]);
+
+        $product = $this->product($vendor, $category, 'Ami Chicken 12 x 144', 1000.00);
+
+        $snapshot = $this->snapshot([
+            ['product_name' => 'Ami Chicken 12 x 144', 'excel_sku' => 'AMI CHICKEN BY 144', 'price' => 26000],
+        ]);
+
+        $this->artisan('marketplace:update-fumi-prices', ['--file' => $snapshot, '--apply' => true])
+            ->expectsOutputToContain('slug: fumi-store')
+            ->assertExitCode(0);
+
+        $product->refresh();
+        $vendor->refresh();
+
+        $this->assertSame('26000.00', (string) $product->price);
+        $this->assertSame('23400.00', (string) $product->member_price);
+        $this->assertNull($vendor->email);
+        $this->assertSame(1, Vendor::where('slug', 'fumi-store')->count());
+    }
+
+    public function test_it_does_not_touch_other_vendors_products(): void
+    {
+        [$fumi, $category] = $this->fumiVendor();
+        $this->seedStates();
+
+        $otherUser = User::factory()->create(['is_active' => true]);
+        $otherVendor = Vendor::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Other Vendor',
+            'slug' => 'other-vendor',
+            'business_name' => 'Other Vendor',
+            'status' => 'approved',
+            'email' => 'other@example.com',
+            'commission_rate' => 10,
+        ]);
+
+        $fumiProduct = $this->product($fumi, $category, 'Ami Chicken 12 x 144', 1000.00);
+        $otherProduct = $this->product($otherVendor, $category, 'Ami Chicken 12 x 144', 5000.00);
+
+        $snapshot = $this->snapshot([
+            ['product_name' => 'Ami Chicken 12 x 144', 'excel_sku' => 'AMI CHICKEN BY 144', 'price' => 26000],
+        ]);
+
+        $this->artisan('marketplace:update-fumi-prices', ['--file' => $snapshot, '--apply' => true])
+            ->assertExitCode(0);
+
+        $fumiProduct->refresh();
+        $otherProduct->refresh();
+
+        $this->assertSame('26000.00', (string) $fumiProduct->price);
+        $this->assertSame('5000.00', (string) $otherProduct->price);
+        $this->assertSame('4500.00', (string) $otherProduct->member_price);
+        $this->assertSame(0, ProductPriceHistory::where('product_id', $otherProduct->id)->count());
+        $this->assertSame(2, ProductStatePrice::where('product_id', $fumiProduct->id)->count());
+        $this->assertSame(0, ProductStatePrice::where('product_id', $otherProduct->id)->count());
+    }
+
     /**
      * @return array{0: Vendor, 1: Category}
      */
@@ -112,7 +184,7 @@ class UpdateFumiPricesCommandTest extends TestCase
             'slug' => 'fumi-store',
             'business_name' => 'Fumi Store',
             'status' => 'approved',
-            'email' => 'fumistore@foodchain.ng',
+            'email' => null,
             'commission_rate' => 10,
         ]);
 

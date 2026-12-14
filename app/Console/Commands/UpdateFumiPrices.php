@@ -12,7 +12,7 @@ class UpdateFumiPrices extends Command
         {--apply : Apply the updates. Without this flag the command is a dry-run}
         {--json : Also print the full report as JSON}';
 
-    protected $description = 'Update Fumi Store (fumistore@foodchain.ng) product prices, member prices and per-state prices from the Dec-2026 retail price list. Dry-run by default.';
+    protected $description = 'Update Fumi Store (existing vendor slug: fumi-store) product prices, member prices and per-state prices from the Dec-2026 retail price list. Dry-run by default.';
 
     public function handle(FumiPriceUpdater $updater): int
     {
@@ -33,7 +33,9 @@ class UpdateFumiPrices extends Command
         }
 
         if ($report['vendor']) {
-            $this->line("Vendor: {$report['vendor']['name']} (#{$report['vendor']['id']}) <{$report['vendor']['email']}>");
+            $email = $report['vendor']['email'] ?? 'NULL';
+            $slug = $report['vendor']['slug'] ?? 'n/a';
+            $this->line("Vendor: {$report['vendor']['name']} (#{$report['vendor']['id']}, slug: {$slug}) <{$email}>");
         } else {
             return self::FAILURE;
         }

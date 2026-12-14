@@ -24,7 +24,8 @@ use Throwable;
  */
 class FumiPriceUpdater
 {
-    public const VENDOR_EMAIL = 'fumistore@foodchain.ng';
+    /** The existing production vendor. Matched by slug; email may be null. */
+    public const VENDOR_SLUG = 'fumi-store';
 
     /** Member price is kept 10% below the retail price. */
     public const MEMBER_DISCOUNT = 0.10;
@@ -64,9 +65,9 @@ class FumiPriceUpdater
             return $report;
         }
 
-        $vendor = Vendor::where('email', self::VENDOR_EMAIL)->first();
+        $vendor = Vendor::where('slug', self::VENDOR_SLUG)->first();
         if (! $vendor) {
-            $report['errors'][] = 'Vendor not found: '.self::VENDOR_EMAIL;
+            $report['errors'][] = 'Vendor not found for slug: '.self::VENDOR_SLUG;
 
             return $report;
         }
@@ -74,6 +75,7 @@ class FumiPriceUpdater
         $report['vendor'] = [
             'id' => $vendor->id,
             'name' => $vendor->business_name ?: $vendor->name,
+            'slug' => $vendor->slug,
             'email' => $vendor->email,
         ];
 
