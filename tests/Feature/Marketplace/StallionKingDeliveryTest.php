@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Marketplace;
 
+use App\Models\AdminUser;
 use App\Models\Marketplace\Category;
 use App\Models\Marketplace\DeliveryZone;
 use App\Models\Marketplace\Product;
@@ -576,5 +577,50 @@ class StallionKingDeliveryTest extends TestCase
         $response->assertSee('stallion-axis-id', false)
             ->assertSee('stallion-method', false)
             ->assertSee('Stallion King Delivery');
+    }
+
+    // ------------------------------------------------- admin zone toggle
+
+    private function actingAsAdmin(): self
+    {
+        $admin = AdminUser::create([
+            'name' => 'Logistics Admin',
+            'email' => 'logistics-admin-'.uniqid().'@example.com',
+            'password' => bcrypt('password'),
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+
+        return $this->actingAs($admin, 'admin');
+    }
+
+    public function test_admin_can_explicitly_toggle_the_legacy_zone_fee(): void
+    {
+        $this->assertSame('0', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
+
+        $this->actingAsAdmin()
+            ->post(route('admin.marketplace.logistics.zone-delivery.toggle'))
+            ->assertRedirect();
+        $this->assertSame('1', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
+
+        $this->actingAsAdmin()
+            ->post(route('admin.marketplace.logistics.zone-delivery.toggle'))
+            ->assertRedirect();
+        $this->assertSame('0', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
+    }
+
+    public function test_saving_surcharges_does_not_reset_the_zone_fee_switch(): void
+    {
+        StallionLogisticsSetting::set('zone_delivery_enabled', '1');
+
+        $this->actingAsAdmin()
+            ->post(route('admin.marketplace.logistics.settings'), [
+                'surcharge_bike_percent' => 5,
+                'surcharge_shuttle_percent' => 5,
+                'surcharge_van_percent' => 3,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('1', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
     }
 }

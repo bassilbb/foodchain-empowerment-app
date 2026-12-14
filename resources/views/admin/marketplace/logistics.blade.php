@@ -50,15 +50,44 @@
                 <label class="form-label">Van surcharge (%)</label>
                 <input type="number" name="surcharge_van_percent" step="0.01" min="0" max="100" value="{{ old('surcharge_van_percent', $settings['surcharge_van_percent']) }}" class="form-input" required>
             </div>
-            <div style="min-width: 280px; padding-bottom: 6px;">
-                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155;">
-                    <input type="checkbox" name="zone_delivery_enabled" value="1" @checked($settings['zone_delivery_enabled'] === '1')>
-                    Charge legacy zone delivery fee for non-Stallion vendors
-                </label>
-                <p style="font-size: 12px; color: #64748b; margin: 4px 0 0;">When off, legacy vendors are not charged a zone fee. Stallion-enabled vendors always use the rate card below.</p>
-            </div>
             <button type="submit" class="btn btn-primary">Save Settings</button>
         </form>
+    </div>
+</div>
+
+@php($zoneDeliveryEnabled = $settings['zone_delivery_enabled'] === '1')
+<!-- Legacy zone delivery switch -->
+<div class="page-card" style="margin-bottom: 2rem; border-left: 4px solid {{ $zoneDeliveryEnabled ? '#059669' : '#94a3b8' }};">
+    <div class="page-card-header">
+        <div>
+            <h3 class="page-card-title">
+                Legacy Zone Delivery Fee
+                <span class="badge {{ $zoneDeliveryEnabled ? 'badge-success' : 'badge-error' }}" style="margin-left: 8px;">
+                    {{ $zoneDeliveryEnabled ? 'Enabled' : 'Disabled' }}
+                </span>
+            </h3>
+            <p class="page-card-subtitle">
+                Applies to vendors that are <strong>not</strong> on Stallion King and have no Stallion pickup assigned.
+                Stallion-enabled vendors always use the rate card below and are unaffected by this switch.
+            </p>
+        </div>
+        <form method="POST" action="{{ route('admin.marketplace.logistics.zone-delivery.toggle') }}">
+            @csrf
+            <button type="submit" class="btn {{ $zoneDeliveryEnabled ? 'btn-secondary' : 'btn-primary' }}">
+                {{ $zoneDeliveryEnabled ? 'Disable zone fee' : 'Enable zone fee' }}
+            </button>
+        </form>
+    </div>
+    <div class="page-card-body">
+        @if($zoneDeliveryEnabled)
+            <p style="font-size: 13px; color: #047857; margin: 0;">
+                <strong>Active.</strong> Non-Stallion vendors are charged their configured delivery-zone fee at checkout.
+            </p>
+        @else
+            <p style="font-size: 13px; color: #b45309; margin: 0;">
+                <strong>Off.</strong> Non-Stallion vendors are charged <strong>no</strong> zone fee at checkout until you enable this.
+            </p>
+        @endif
     </div>
 </div>
 

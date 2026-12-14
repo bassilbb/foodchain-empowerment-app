@@ -242,6 +242,7 @@ Route::middleware(['admin'])->group(function () {
             Route::prefix('logistics')->name('logistics.')->group(function () {
                 Route::get('/', [StallionLogisticsController::class, 'index'])->name('index');
                 Route::post('/settings', [StallionLogisticsController::class, 'updateSettings'])->name('settings');
+                Route::post('/zone-delivery/toggle', [StallionLogisticsController::class, 'toggleZoneDelivery'])->name('zone-delivery.toggle');
                 Route::post('/pickups', [StallionLogisticsController::class, 'storePickup'])->name('pickups.store');
                 Route::post('/pickups/{pickup}/toggle', [StallionLogisticsController::class, 'togglePickup'])->name('pickups.toggle');
                 Route::post('/axes', [StallionLogisticsController::class, 'storeAxis'])->name('axes.store');

@@ -40,15 +40,29 @@ class StallionLogisticsController extends Controller
             'surcharge_bike_percent' => 'required|numeric|min:0|max:100',
             'surcharge_shuttle_percent' => 'required|numeric|min:0|max:100',
             'surcharge_van_percent' => 'required|numeric|min:0|max:100',
-            'zone_delivery_enabled' => 'nullable|boolean',
         ]);
 
         StallionLogisticsSetting::set('surcharge_bike_percent', $data['surcharge_bike_percent']);
         StallionLogisticsSetting::set('surcharge_shuttle_percent', $data['surcharge_shuttle_percent']);
         StallionLogisticsSetting::set('surcharge_van_percent', $data['surcharge_van_percent']);
-        StallionLogisticsSetting::set('zone_delivery_enabled', $request->boolean('zone_delivery_enabled') ? '1' : '0');
 
         return back()->with('success', 'Stallion pricing settings updated.');
+    }
+
+    /**
+     * Explicit on/off switch for the legacy (pre-Stallion) zone delivery fee.
+     * Kept separate from the surcharge form so saving surcharges can never
+     * silently change whether non-Stallion vendors are charged a zone fee.
+     */
+    public function toggleZoneDelivery()
+    {
+        $enabled = StallionLogisticsSetting::get('zone_delivery_enabled', '0') === '1';
+        StallionLogisticsSetting::set('zone_delivery_enabled', $enabled ? '0' : '1');
+
+        return back()->with(
+            'success',
+            'Legacy zone delivery fee '.($enabled ? 'disabled' : 'enabled').'.'
+        );
     }
 
     public function storePickup(Request $request)
