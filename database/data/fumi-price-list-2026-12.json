@@ -1,0 +1,907 @@
+{
+  "vendor_email": "fumistore@foodchain.ng",
+  "source": "ALL SKU'S PRICE LIST FOR RETAIL AND WHOLESALE FUNMI STORE.xlsx (Sheet1, RETAIL column)",
+  "generated": "2026-12-11",
+  "entries": [
+    {
+      "product_id": 253,
+      "product_name": "Ajinomoto 11g/10g",
+      "excel_sku": "AJINOMOTO 10G",
+      "price": 15800.0
+    },
+    {
+      "product_id": 254,
+      "product_name": "Ajinomoto 30g",
+      "excel_sku": "AJINOMOTO 30G",
+      "price": 17800.0
+    },
+    {
+      "product_id": 256,
+      "product_name": "Ama Wonda Curry 100g x 60 p",
+      "excel_sku": "AMA WONDER CURRY 100g",
+      "price": 33600.0
+    },
+    {
+      "product_id": 257,
+      "product_name": "Ama Wonda Curry 5g x 40 roll x 400 Pcs",
+      "excel_sku": "AMA WONDER CURRY 5G X 20 ROLLS",
+      "price": 10600.0
+    },
+    {
+      "product_id": 258,
+      "product_name": "Ama Wonda Curry Powder 250g",
+      "excel_sku": "AMA WONDA CURRY 250G",
+      "price": 34600.0
+    },
+    {
+      "product_id": 259,
+      "product_name": "Ama Wonda Ginger & Garlic 100g x 60 pcs",
+      "excel_sku": "AMA WONDER GINGER & GARLIC 100G",
+      "price": 45600.0
+    },
+    {
+      "product_id": 261,
+      "product_name": "Ama Wonda Jollof Rice 100g x 60pcs",
+      "excel_sku": "AMA WONDER JOLLOF RICE 100G",
+      "price": 36100.0
+    },
+    {
+      "product_id": 262,
+      "product_name": "Ama Wonda Thyme 5g x 40 roll x 400 Pcs",
+      "excel_sku": "AMA WONDER THYME 5G X 20 ROLLS",
+      "price": 10600.0
+    },
+    {
+      "product_id": 263,
+      "product_name": "Ama Wonda Thyme Leave 250g",
+      "excel_sku": "AMA WONDER THYME 250G",
+      "price": 28600.0
+    },
+    {
+      "product_id": 264,
+      "product_name": "Ami Chicken 12 x 144",
+      "excel_sku": "AMI CHICKEN BY 144",
+      "price": 26000.0
+    },
+    {
+      "product_id": 272,
+      "product_name": "Bama Mayonnaise 12 x 290z",
+      "excel_sku": "BAMA BIG 12 X 29",
+      "price": 47500.0
+    },
+    {
+      "product_id": 273,
+      "product_name": "Bama Mayonnaise 12 x 8",
+      "excel_sku": "BAMA SMALL 12 X 8",
+      "price": 16800.0
+    },
+    {
+      "product_id": 274,
+      "product_name": "Bama Mayonnaise 12x14pcs/16pcs",
+      "excel_sku": "BAMA MEDIUM 12 X 14",
+      "price": 26500.0
+    },
+    {
+      "product_id": 275,
+      "product_name": "Benny Powder Chicken Flavour",
+      "excel_sku": "BENNY CHICKEN 17G",
+      "price": 49500.0
+    },
+    {
+      "product_id": 276,
+      "product_name": "Blue Band 25Pcs x 10pks x 12g",
+      "excel_sku": "BLUEBAND SPREAD 12g",
+      "price": 18000.0
+    },
+    {
+      "product_id": 277,
+      "product_name": "Blue Band Spread 24 x 450g",
+      "excel_sku": "BLUEBAND SPREAD 450g",
+      "price": 52200.0
+    },
+    {
+      "product_id": 279,
+      "product_name": "Cowbell Chocolate 22.5G",
+      "excel_sku": "COWBELL CHOCO 22G X 20",
+      "price": 25750.0
+    },
+    {
+      "product_id": 280,
+      "product_name": "Cowbell Chocolate 22.5g Sach X 200",
+      "excel_sku": "COWBELL CHOCO 22G X 20",
+      "price": 25750.0
+    },
+    {
+      "product_id": 282,
+      "product_name": "Cowbell Coffee 25g x 200",
+      "excel_sku": "COWBELL COFFEE 25G X 20",
+      "price": 30300.0
+    },
+    {
+      "product_id": 284,
+      "product_name": "Cowbell Milk 12g x 200",
+      "excel_sku": "COWBELL 12G X 20",
+      "price": 22600.0
+    },
+    {
+      "product_id": 286,
+      "product_name": "De Rica Sachet 70g/65g x 50 sachet",
+      "excel_sku": "DERICA SACHET",
+      "price": 7400.0
+    },
+    {
+      "product_id": 287,
+      "product_name": "Derica Tomato Mix 210g x 24",
+      "excel_sku": "DERICA 210G SUP",
+      "price": 12700.0
+    },
+    {
+      "product_id": 288,
+      "product_name": "Ducros Curry Cup 12packs x 12 cups",
+      "excel_sku": "DUCROS CURRY CUP",
+      "price": 86500.0
+    },
+    {
+      "product_id": 289,
+      "product_name": "Ducros Thyme Cup",
+      "excel_sku": "DUCROS THYME CUP",
+      "price": 86500.0
+    },
+    {
+      "product_id": 290,
+      "product_name": "Euroma Bay Leave 50gx40",
+      "excel_sku": "EUROMA BAYLEAVE 50G",
+      "price": 23500.0
+    },
+    {
+      "product_id": 291,
+      "product_name": "Euroma Curry Powder 100g x 30Packs",
+      "excel_sku": "EUROMA CURRY 100G X 30",
+      "price": 17500.0
+    },
+    {
+      "product_id": 292,
+      "product_name": "Euroma Curry Powder 500g",
+      "excel_sku": "EUROMA CURRY 500G",
+      "price": 31500.0
+    },
+    {
+      "product_id": 293,
+      "product_name": "Gino Curry Sachet 4g x 20 x 200pcs",
+      "excel_sku": "GINO CURRY SACHET",
+      "price": 10200.0
+    },
+    {
+      "product_id": 294,
+      "product_name": "Gino Max Chicken 4g x 16 x 30",
+      "excel_sku": "GINO MAX CHICKEN CUBE 25 X 40",
+      "price": 13300.0
+    },
+    {
+      "product_id": 295,
+      "product_name": "Gino Thyme 3g x 21rolls",
+      "excel_sku": "GINO THYME SACHET",
+      "price": 10800.0
+    },
+    {
+      "product_id": 296,
+      "product_name": "Gino Tomato Mix 65g x 50",
+      "excel_sku": "GINO TOMATO SACHET",
+      "price": 7400.0
+    },
+    {
+      "product_id": 297,
+      "product_name": "Gino Tomato Party Jollof 65g Sachet x 50",
+      "excel_sku": "GINO PARTY JOLLOF 50G SACHET",
+      "price": 8400.0
+    },
+    {
+      "product_id": 298,
+      "product_name": "Gino Tomato Pepper & Onion mix",
+      "excel_sku": "GINO PEPPER SACHET",
+      "price": 7400.0
+    },
+    {
+      "product_id": 299,
+      "product_name": "Golden Morn 10 x 600g",
+      "excel_sku": "GOLDEN MORN 600G",
+      "price": 28500.0
+    },
+    {
+      "product_id": 300,
+      "product_name": "Golden Morn 12 x 300g",
+      "excel_sku": "GOLDEN MORN 300G",
+      "price": 18500.0
+    },
+    {
+      "product_id": 301,
+      "product_name": "Golden Morn 900g x 6",
+      "excel_sku": "GOLDEN MORN 900G",
+      "price": 23500.0
+    },
+    {
+      "product_id": 302,
+      "product_name": "Golden Terra Soya Oil 25L",
+      "excel_sku": "TERRA SOYA OIL 25 LTRS",
+      "price": 64500.0
+    },
+    {
+      "product_id": 303,
+      "product_name": "Golden Terra Soya Oil 3L x 6",
+      "excel_sku": "TERRA SOYA OIL 3 LITRES",
+      "price": 56400.0
+    },
+    {
+      "product_id": 304,
+      "product_name": "Golden Terra Soya Oil 45ml x 96 sat",
+      "excel_sku": "TERRA SOYA OIL 45ML X 96",
+      "price": 15550.0
+    },
+    {
+      "product_id": 305,
+      "product_name": "Golden Terra Soya Oil 5L x 4 Bottles",
+      "excel_sku": "TERRA SOYA OIL 5 LTRS X 4",
+      "price": 61200.0
+    },
+    {
+      "product_id": 306,
+      "product_name": "Golden Terra Soya Oil 700ml x 12 Bottles",
+      "excel_sku": "TERRA SOYA OIL 700ML",
+      "price": 33900.0
+    },
+    {
+      "product_id": 307,
+      "product_name": "Good Time Milk 12g x 20rolls",
+      "excel_sku": "GOODTIME MILK 12G",
+      "price": 15100.0
+    },
+    {
+      "product_id": 308,
+      "product_name": "Good Time Milk 320g x 12pcs",
+      "excel_sku": "GOODTIME MILK 320G",
+      "price": 22400.0
+    },
+    {
+      "product_id": 310,
+      "product_name": "Indomie Belle Full 305g/280g x 16 packs",
+      "excel_sku": "BELLEFUL",
+      "price": 13800.0
+    },
+    {
+      "product_id": 311,
+      "product_name": "Indomie Chicken Peppersoup flavour 70g x 40 packs",
+      "excel_sku": "INDOMIE PEPPERSOUP 70G",
+      "price": 9600.0
+    },
+    {
+      "product_id": 312,
+      "product_name": "Indomie hungryman Onion 180g x 24packs",
+      "excel_sku": "HUNGRYMAN ONION",
+      "price": 18500.0
+    },
+    {
+      "product_id": 313,
+      "product_name": "Indomie Onion flavor 70g x 40packs",
+      "excel_sku": "INDOMIE ONIONS 70G",
+      "price": 10500.0
+    },
+    {
+      "product_id": 314,
+      "product_name": "Indomie Oriental Fried Noodles 100G X 40packs",
+      "excel_sku": "INDOMIE ORIENTAL FRIED RICE 70G X 40",
+      "price": 9600.0
+    },
+    {
+      "product_id": 315,
+      "product_name": "Indomie Standard Pack 40packs",
+      "excel_sku": "INDOMIE CHICKEN 70G 40 + 4",
+      "price": 9600.0
+    },
+    {
+      "product_id": 316,
+      "product_name": "Indomie Supper Pack Chicken 120g x 40packs",
+      "excel_sku": "SUPERPACK CHICKEN 40 + 4",
+      "price": 14800.0
+    },
+    {
+      "product_id": 317,
+      "product_name": "Indomitable Chicken Flavor 70g x 40packs",
+      "excel_sku": "INDOMIE CHICKEN 70G 40 + 4",
+      "price": 9600.0
+    },
+    {
+      "product_id": 318,
+      "product_name": "Integrated Mixed Spices 5g x 200 Pcs x 20 rolls",
+      "excel_sku": "MIXSPICES 5G",
+      "price": 12500.0
+    },
+    {
+      "product_id": 319,
+      "product_name": "Jago Mayonnaise 12 x 16 OZ",
+      "excel_sku": "JAGO MEDIUM 12 X 15",
+      "price": 18100.0
+    },
+    {
+      "product_id": 321,
+      "product_name": "Kitchen Glory Beef 10g x 600Pcs x 60 rolls",
+      "excel_sku": "KITCHEN GLORY CHICKEN 10G",
+      "price": 68800.0
+    },
+    {
+      "product_id": 322,
+      "product_name": "Knorr Beef Seasoning Cube 14 x 50 x 8g",
+      "excel_sku": "KNORR BEEF 14 X 50",
+      "price": 27200.0
+    },
+    {
+      "product_id": 323,
+      "product_name": "Knorr Chicken 20 cubes x 20 Packs x 8g",
+      "excel_sku": "KNORR CHICKEN 20 X 20 X 8G",
+      "price": 17500.0
+    },
+    {
+      "product_id": 324,
+      "product_name": "Knorr Chicken Powder 400 x4g",
+      "excel_sku": "KNORR CHICKEN POWDER 400G",
+      "price": 18900.0
+    },
+    {
+      "product_id": 325,
+      "product_name": "Knorr CHICKEN Seasoning Cube 14 x 48 x 8g",
+      "excel_sku": "KNORR CHICKEN 14 X 50",
+      "price": 27300.0
+    },
+    {
+      "product_id": 326,
+      "product_name": "Knorr Seasoning Cube 8g x 40 x 16",
+      "excel_sku": "KNORR CHICKEN CHAPPAL 8g X 40 X 12",
+      "price": 21800.0
+    },
+    {
+      "product_id": 327,
+      "product_name": "Kremela Non-Diary Creamer 200 x12g",
+      "excel_sku": "KREMELA 12G",
+      "price": 16800.0
+    },
+    {
+      "product_id": 328,
+      "product_name": "Larsor Fish 10g x 10packs x 20rolls",
+      "excel_sku": "LARSOR FISH 10G",
+      "price": 14300.0
+    },
+    {
+      "product_id": 329,
+      "product_name": "Loya Milk 14g x 200 Sachet x 20 rolls",
+      "excel_sku": "LOYA 14G X 20",
+      "price": 31600.0
+    },
+    {
+      "product_id": 330,
+      "product_name": "Loya Milk 320g//350g x 12",
+      "excel_sku": "LOYA 320G X 12",
+      "price": 44300.0
+    },
+    {
+      "product_id": 331,
+      "product_name": "Loya Milk 800g/750g x 6",
+      "excel_sku": "LOYA 750G X 6",
+      "price": 47500.0
+    },
+    {
+      "product_id": 332,
+      "product_name": "Maggi Chicken 50 Pcs x 20 Packs",
+      "excel_sku": "MAGGI CHICKEN 20 X 50 X 8G",
+      "price": 28700.0
+    },
+    {
+      "product_id": 333,
+      "product_name": "Maggi Chicken x 60 +24 packs",
+      "excel_sku": "MAGGI CHICKEN 24 X 60 (TABLET)",
+      "price": 67800.0
+    },
+    {
+      "product_id": 334,
+      "product_name": "Maggi Crayfish by 60 Pcs x 24 packs",
+      "excel_sku": "MAGGI CRAYFISH 24 X 60 (TABLET)",
+      "price": 67800.0
+    },
+    {
+      "product_id": 335,
+      "product_name": "Maggi Star 4g x 100 Pcs x 20 packs",
+      "excel_sku": "MAGGI STAR 20 X 100",
+      "price": 28700.0
+    },
+    {
+      "product_id": 336,
+      "product_name": "Maggi Star 4g x 20 x 105",
+      "excel_sku": "MAGGI STAR 20 X 100",
+      "price": 28700.0
+    },
+    {
+      "product_id": 337,
+      "product_name": "Maggi Star 4g x 60 Pcs",
+      "excel_sku": "MAGGI STAR 20 X 60 (BABY STAR)",
+      "price": 17000.0
+    },
+    {
+      "product_id": 338,
+      "product_name": "Maggi Star Chicken 4g x 100 Pcs x 16 Packs",
+      "excel_sku": "MAGGI CHICKEN 16 X 100",
+      "price": 23500.0
+    },
+    {
+      "product_id": 339,
+      "product_name": "Maggi Star Chicken Powder 450g/400G x 18pouch",
+      "excel_sku": "MAGGI CHICKEN POWDER 18 X 400G",
+      "price": 27500.0
+    },
+    {
+      "product_id": 340,
+      "product_name": "Maggi Star Signature Chicken 10g x 300 Pcs x 30 rolls",
+      "excel_sku": "MAGGI SIGNATURE CHICKEN 30 X 10 X 8G",
+      "price": 22400.0
+    },
+    {
+      "product_id": 341,
+      "product_name": "Magnate Tomato Mix 400 x 24 Tins",
+      "excel_sku": "MAGNATE TOMATO 400G",
+      "price": 20800.0
+    },
+    {
+      "product_id": 342,
+      "product_name": "Magnate Tomato Mix 70g",
+      "excel_sku": "MAGNATE TOMATO 60G SAT",
+      "price": 5200.0
+    },
+    {
+      "product_id": 347,
+      "product_name": "Mom's Pride Hot Pepper 5g x 10 x 12",
+      "excel_sku": "MOM'S PRIDE HOT PEPPER 5G",
+      "price": 5500.0
+    },
+    {
+      "product_id": 356,
+      "product_name": "Mr Chef Spicy Stew SP 50g X 50",
+      "excel_sku": "MR CHEF SPICY STEW 50G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 357,
+      "product_name": "Mr Chef Spicy Stew SP 5G",
+      "excel_sku": "MR CHEF SPICY STEW 5G",
+      "price": 9300.0
+    },
+    {
+      "product_id": 348,
+      "product_name": "Mr Cheff Crayfish 10g x 200pcs",
+      "excel_sku": "MR CHEF CRAYFISH 10G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 349,
+      "product_name": "Mr Cheff fish 10g x 20 x 10",
+      "excel_sku": "MR CHEF FISH 10G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 350,
+      "product_name": "Mr Cheff Fried Rice 10g x 200pcs",
+      "excel_sku": "MR CHEF FRIED 10G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 351,
+      "product_name": "Mr Cheff Ginger , Onion & Garlic 100g x 36 packs",
+      "excel_sku": "MR CHEF GOG 100G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 352,
+      "product_name": "Mr Cheff Goat Meat 10g x 200pcs",
+      "excel_sku": "MR CHEF GOAT MEAT 10G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 353,
+      "product_name": "Mr Cheff Jollof Rice 100g x 36 packs",
+      "excel_sku": "MR CHEF JOLLOF 100G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 354,
+      "product_name": "Mr Cheff Moi-Moi 150g x 20",
+      "excel_sku": "MR CHEF MOI-MOI 150G",
+      "price": 13300.0
+    },
+    {
+      "product_id": 355,
+      "product_name": "Mr Cheff Pepper Soup 10g x 200pcs",
+      "excel_sku": "MR CHEF PEPPERSOUP 10G",
+      "price": 12300.0
+    },
+    {
+      "product_id": 359,
+      "product_name": "Nora Fried Rice 10g x 10 x 30",
+      "excel_sku": "NORA FRIED RICE 10g X 10 X 23",
+      "price": 15000.0
+    },
+    {
+      "product_id": 360,
+      "product_name": "Nora Fried Rice Sachet 10g x 10 x 23",
+      "excel_sku": "NORA FRIED RICE 10g X 10 X 23",
+      "price": 15000.0
+    },
+    {
+      "product_id": 361,
+      "product_name": "Nora Jollof Rice & Stew 10g x 10 x 23",
+      "excel_sku": "NORA JOLLOF RICE 10g X 10 X 23",
+      "price": 15000.0
+    },
+    {
+      "product_id": 362,
+      "product_name": "Onga Chicken 4g Cube 45 x 20",
+      "excel_sku": "ONGA CHICKEN CUBE 50 X 20 + 3",
+      "price": 14500.0
+    },
+    {
+      "product_id": 363,
+      "product_name": "Onga Chicken Sachet 40g x 50",
+      "excel_sku": "ONGA STEW 40G",
+      "price": 7900.0
+    },
+    {
+      "product_id": 364,
+      "product_name": "Onga Classic 8g Sachet x 250",
+      "excel_sku": "ONGA CLASSIC 8G",
+      "price": 9450.0
+    },
+    {
+      "product_id": 365,
+      "product_name": "Onga Classic Sachet 40g x 50 Sachet x 5 roll",
+      "excel_sku": "ONGA CLASSIC 40G",
+      "price": 7900.0
+    },
+    {
+      "product_id": 366,
+      "product_name": "Onga Ordinary 4g x 50pcs/48pcs x 24packs",
+      "excel_sku": "ONGA CHICKEN CUBE 50 X 20 + 3",
+      "price": 14500.0
+    },
+    {
+      "product_id": 367,
+      "product_name": "Onga Stew 40g x 50",
+      "excel_sku": "ONGA STEW 40G",
+      "price": 7900.0
+    },
+    {
+      "product_id": 368,
+      "product_name": "Onga Stew 8g Sachet x 250",
+      "excel_sku": "ONGA STEW 8G",
+      "price": 9450.0
+    },
+    {
+      "product_id": 369,
+      "product_name": "Renew Cold Water Starch 17g x 10 x 30",
+      "excel_sku": "RENEW STARCH 17G",
+      "price": 35200.0
+    },
+    {
+      "product_id": 371,
+      "product_name": "Sonia 70g/65g x 50 Sachet",
+      "excel_sku": "SONIA TOMATO SACHET",
+      "price": 7200.0
+    },
+    {
+      "product_id": 374,
+      "product_name": "Sonia Tomato 2.2kg x 6 Tins",
+      "excel_sku": "SONIA 2.2KG X 6",
+      "price": 30200.0
+    },
+    {
+      "product_id": 373,
+      "product_name": "Sonia Tomato 210g x 48 Tins",
+      "excel_sku": "SONIA 210G X 48",
+      "price": 29900.0
+    },
+    {
+      "product_id": 375,
+      "product_name": "Sonia Tomato 400g x 24 tins",
+      "excel_sku": "SONIA 400G X 24",
+      "price": 25400.0
+    },
+    {
+      "product_id": 376,
+      "product_name": "Sonia Tomato Hot pepper & onions 65g x 50sachet",
+      "excel_sku": "SONIA PEPPER AND ONION SACHET",
+      "price": 7200.0
+    },
+    {
+      "product_id": 377,
+      "product_name": "Sonia Tomato Mix Chicken Flav 65g x 50 Sachet",
+      "excel_sku": "SONIA CHICKEN MIX SACHET",
+      "price": 7200.0
+    },
+    {
+      "product_id": 378,
+      "product_name": "Spicity Fried Rice 100g x 62",
+      "excel_sku": "SPICITY FRIED RICE 100G X 62",
+      "price": 32100.0
+    },
+    {
+      "product_id": 380,
+      "product_name": "Spicity Stew & Jollof 100g x 31 pcs",
+      "excel_sku": "SPICITY STEW 100G X 31",
+      "price": 16100.0
+    },
+    {
+      "product_id": 379,
+      "product_name": "Spicity Stew 10G",
+      "excel_sku": "SPICITY STEW 10G",
+      "price": 14900.0
+    },
+    {
+      "product_id": 381,
+      "product_name": "Supreme All Spice 156g x 12cups",
+      "excel_sku": "ALLSPICE SUPREME",
+      "price": 31700.0
+    },
+    {
+      "product_id": 384,
+      "product_name": "Supreme Spice Cayenne Pepper 156g x 12 cups",
+      "excel_sku": "SUPREME CAYENNE",
+      "price": 28700.0
+    },
+    {
+      "product_id": 386,
+      "product_name": "Supreme Spice Curry Powder 156g x 12cups",
+      "excel_sku": "SUPREME MEDIUM CURRY",
+      "price": 51200.0
+    },
+    {
+      "product_id": 387,
+      "product_name": "Supreme Spice Ground Black Pepper 156g x 12 cups",
+      "excel_sku": "SUPREME BLACK PEPPER",
+      "price": 28700.0
+    },
+    {
+      "product_id": 391,
+      "product_name": "Supreme Spice Thyme Leave",
+      "excel_sku": "SUPREME MEDIUM THYME",
+      "price": 51200.0
+    },
+    {
+      "product_id": 397,
+      "product_name": "Tasty Cube Chicken Flavour (Yellow) 108g/100g) x27 Pcs x 84 Packs",
+      "excel_sku": "CHICKEN FLAVOUR YELLOW 100",
+      "price": 29000.0
+    },
+    {
+      "product_id": 393,
+      "product_name": "Tasty Cube Chicken Flavour 24pcs x 60 packs",
+      "excel_sku": "CHICKEN FLAVOUR BY 60",
+      "price": 54800.0
+    },
+    {
+      "product_id": 394,
+      "product_name": "Tasty Cube Chicken Flavour 80g x 20pcs x84packs",
+      "excel_sku": "CHICKEN FLAVOUR YELLOW 80G",
+      "price": 23900.0
+    },
+    {
+      "product_id": 395,
+      "product_name": "Tasty Cube Chicken Flavour Big Green 432g/400g X 108 Pcs X 20 PACKS",
+      "excel_sku": "CHICKEN FLAVOUR GREEN 400G",
+      "price": 29000.0
+    },
+    {
+      "product_id": 398,
+      "product_name": "Tasty Cube Crayfish Flavour 60pcs x 24packs",
+      "excel_sku": "CRAYFISH FLAVOUR BY 60",
+      "price": 56800.0
+    },
+    {
+      "product_id": 399,
+      "product_name": "Tasty Cube Seasoning Powder 400g x 12packs",
+      "excel_sku": "TASTY CUBE POWDER 400G",
+      "price": 19500.0
+    },
+    {
+      "product_id": 400,
+      "product_name": "Tasty Tom Jollof Mix 210g Stand Up x 24 sat",
+      "excel_sku": "TASTY TOM 210G SUP",
+      "price": 12200.0
+    },
+    {
+      "product_id": 401,
+      "product_name": "Tasty Tom Mix 400g x 12/24 sachet",
+      "excel_sku": "TASTY TOM 400G SUP",
+      "price": 21000.0
+    },
+    {
+      "product_id": 402,
+      "product_name": "Tasty Tom Pepper & Onion Mix",
+      "excel_sku": "TASTY TOM SACHET",
+      "price": 7200.0
+    },
+    {
+      "product_id": 403,
+      "product_name": "Tasty Tom Tomato Mix",
+      "excel_sku": "TASTY TOM SACHET",
+      "price": 7200.0
+    },
+    {
+      "product_id": 396,
+      "product_name": "Tasty-Cube Chic Powder 1kg X 6 PACKS",
+      "excel_sku": "TASTY CUBE POWDER 1KG",
+      "price": 39000.0
+    },
+    {
+      "product_id": 404,
+      "product_name": "Terra Beef 36 x 30",
+      "excel_sku": "TERRA BEEF 50 X 20 (SAVER PACK)",
+      "price": 14400.0
+    },
+    {
+      "product_id": 405,
+      "product_name": "Terra Beef 4g 15pcs x 50packs",
+      "excel_sku": "TERRA BEEF 50 X 20 (SAVER PACK)",
+      "price": 14400.0
+    },
+    {
+      "product_id": 406,
+      "product_name": "Terra Big Bull Rice 10kg",
+      "excel_sku": "BIG BULL RICE 10KG",
+      "price": 13400.0
+    },
+    {
+      "product_id": 438,
+      "product_name": "Terra Big Bull Rice 2.25kg",
+      "excel_sku": "BIG BULL RICE 2.25KG",
+      "price": 12500.0
+    },
+    {
+      "product_id": 407,
+      "product_name": "Terra Big Bull Rice 5kg",
+      "excel_sku": "BIG BULL RICE 5KG",
+      "price": 6950.0
+    },
+    {
+      "product_id": 408,
+      "product_name": "Terra Chicken 4g x 15pcs x50packs",
+      "excel_sku": "TERRA CHICKEN 50 X 20 (SAVER PACK)",
+      "price": 14700.0
+    },
+    {
+      "product_id": 409,
+      "product_name": "Terra Chicken 4g x 15pcs x50packs",
+      "excel_sku": "TERRA CHICKEN 50 X 20 (SAVER PACK)",
+      "price": 14700.0
+    },
+    {
+      "product_id": 410,
+      "product_name": "Terra chicken 8 x 100",
+      "excel_sku": "TERRA CHICKEN 100 X 20 (SUPER SAVER)",
+      "price": 29400.0
+    },
+    {
+      "product_id": 411,
+      "product_name": "Terra Crayfish 4g x 25 Pcs x 40 packs",
+      "excel_sku": "TERRA CRAYFISH 20 X 60",
+      "price": 17200.0
+    },
+    {
+      "product_id": 413,
+      "product_name": "Tiger Curry 100g x 30Pcs x 6Pack",
+      "excel_sku": "TIGER CURRY 100G X 30",
+      "price": 17500.0
+    },
+    {
+      "product_id": 414,
+      "product_name": "Tiger Curry Gold 1kg x 10 Pouch",
+      "excel_sku": "TIGER CURRY GOLD 1KG",
+      "price": 76000.0
+    },
+    {
+      "product_id": 415,
+      "product_name": "Tiger Curry Masala 5g",
+      "excel_sku": "TIGER MASALA CURRY 5G",
+      "price": 9200.0
+    },
+    {
+      "product_id": 416,
+      "product_name": "Tiger Dried Thyme 5g",
+      "excel_sku": "TIGER THYME 5G",
+      "price": 10500.0
+    },
+    {
+      "product_id": 417,
+      "product_name": "Tiger Nutmeg Powder Sat",
+      "excel_sku": "TIGER NUTMEG SACHET 5G",
+      "price": 16500.0
+    },
+    {
+      "product_id": 418,
+      "product_name": "Tiger Rosemary 50g x 60 Pcs x 6 packs",
+      "excel_sku": "TIGER ROSEMARY 50G",
+      "price": 21000.0
+    },
+    {
+      "product_id": 419,
+      "product_name": "Tiger Thyme 250g",
+      "excel_sku": "TIGER THYME 250G",
+      "price": 57500.0
+    },
+    {
+      "product_id": 420,
+      "product_name": "Tiger Thyme 50g x 60 Pcs",
+      "excel_sku": "TIGER THYME 50G",
+      "price": 48000.0
+    },
+    {
+      "product_id": 421,
+      "product_name": "Tiger Tomato Stew 25g x 50 Sat",
+      "excel_sku": "TIGER TOMATO STEW 10G",
+      "price": 8300.0
+    },
+    {
+      "product_id": 422,
+      "product_name": "Top Tea Plain 1.9g x 200 sat x 20 rolls x 2 Teabags",
+      "excel_sku": "TOP TEA SACHET",
+      "price": 11000.0
+    },
+    {
+      "product_id": 423,
+      "product_name": "Top Tea Plain 1.9g x 25 box x 40 tea bags",
+      "excel_sku": "TOP TEA BOX",
+      "price": 26700.0
+    },
+    {
+      "product_id": 424,
+      "product_name": "Top Tea Plain Pillow Pack 100 sat x 12 packs",
+      "excel_sku": "TOP TEA PILLO",
+      "price": 24800.0
+    },
+    {
+      "product_id": 430,
+      "product_name": "Vedan 100g x 200packs",
+      "excel_sku": "VEDAN 100G",
+      "price": 96500.0
+    },
+    {
+      "product_id": 431,
+      "product_name": "Vedan 2g x 25 packs x 40",
+      "excel_sku": "VEDAN 2G",
+      "price": 7800.0
+    },
+    {
+      "product_id": 432,
+      "product_name": "Vedan 300g x 25packs",
+      "excel_sku": "VEDAN 300G",
+      "price": 36500.0
+    },
+    {
+      "product_id": 433,
+      "product_name": "Vedan 454g x 50 packs",
+      "excel_sku": "VEDAN 454G",
+      "price": 103200.0
+    },
+    {
+      "product_id": 435,
+      "product_name": "Vegeta Onion 250g",
+      "excel_sku": "VEGETA ONION 250G",
+      "price": 26500.0
+    },
+    {
+      "product_id": 436,
+      "product_name": "Vegeta Shallot 100g x 30 packs",
+      "excel_sku": "VEGETA SHALLOT 100G",
+      "price": 17000.0
+    },
+    {
+      "product_id": 437,
+      "product_name": "Vegeta Shallot 250g",
+      "excel_sku": "VEGETA SHALLOT 250G",
+      "price": 26500.0
+    }
+  ]
+}
