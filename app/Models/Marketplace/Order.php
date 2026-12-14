@@ -23,6 +23,10 @@ class Order extends Model
         'meta', 'cancelled_at', 'refunded_at', 'delivered_at',
         'payment_gateway', 'paid_at',
         'black_butcher_delivery_location', 'black_butcher_total_weight', 'black_butcher_delivery_fee',
+        'stallion_provider', 'stallion_pickup_location_id', 'stallion_pickup_location_name',
+        'stallion_delivery_axis_id', 'stallion_delivery_axis_name', 'stallion_delivery_method',
+        'stallion_base_fee', 'stallion_surcharge_percent', 'stallion_surcharge_amount', 'stallion_total_fee',
+        'stallion_meta',
     ];
 
     protected $casts = [
@@ -45,6 +49,11 @@ class Order extends Model
         'meta' => 'array',
         'black_butcher_total_weight' => 'decimal:2',
         'black_butcher_delivery_fee' => 'decimal:2',
+        'stallion_base_fee' => 'decimal:2',
+        'stallion_surcharge_percent' => 'decimal:2',
+        'stallion_surcharge_amount' => 'decimal:2',
+        'stallion_total_fee' => 'decimal:2',
+        'stallion_meta' => 'array',
     ];
 
     public const STATUSES = [

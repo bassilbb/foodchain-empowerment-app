@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProductPriceImportController;
 use App\Http\Controllers\Admin\ServiceChargeReportController;
 use App\Http\Controllers\Admin\ServiceChargeSettingsController;
+use App\Http\Controllers\Admin\StallionLogisticsController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TeamMemberController;
 use Illuminate\Support\Facades\Route;
@@ -165,6 +166,7 @@ Route::middleware(['admin'])->group(function () {
                 Route::get('/{vendor}', [MarketplaceController::class, 'vendorShow'])->name('show');
                 Route::post('/{vendor}/status', [MarketplaceController::class, 'vendorUpdateStatus'])->name('status');
                 Route::post('/{vendor}/commission', [MarketplaceController::class, 'vendorUpdateCommission'])->name('commission');
+                Route::post('/{vendor}/stallion', [MarketplaceController::class, 'vendorUpdateStallion'])->name('stallion');
             });
 
             // Vendor Payouts
@@ -234,6 +236,19 @@ Route::middleware(['admin'])->group(function () {
                 Route::get('/', [MarketplaceController::class, 'deliveryZones'])->name('index');
                 Route::post('/', [MarketplaceController::class, 'deliveryZoneStore'])->name('store');
                 Route::put('/{zone}', [MarketplaceController::class, 'deliveryZoneUpdate'])->name('update');
+            });
+
+            // Stallion King Logistics rate card, mappings and vendor settings.
+            Route::prefix('logistics')->name('logistics.')->group(function () {
+                Route::get('/', [StallionLogisticsController::class, 'index'])->name('index');
+                Route::post('/settings', [StallionLogisticsController::class, 'updateSettings'])->name('settings');
+                Route::post('/pickups', [StallionLogisticsController::class, 'storePickup'])->name('pickups.store');
+                Route::post('/pickups/{pickup}/toggle', [StallionLogisticsController::class, 'togglePickup'])->name('pickups.toggle');
+                Route::post('/axes', [StallionLogisticsController::class, 'storeAxis'])->name('axes.store');
+                Route::post('/axes/{axis}/toggle', [StallionLogisticsController::class, 'toggleAxis'])->name('axes.toggle');
+                Route::post('/axes/{axis}/neighborhoods', [StallionLogisticsController::class, 'storeNeighborhood'])->name('neighborhoods.store');
+                Route::delete('/neighborhoods/{neighborhood}', [StallionLogisticsController::class, 'destroyNeighborhood'])->name('neighborhoods.destroy');
+                Route::post('/rates', [StallionLogisticsController::class, 'updateRates'])->name('rates.update');
             });
 
             // Bulk Orders

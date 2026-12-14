@@ -68,6 +68,56 @@
                             </div>
                         </div>
                     @endif
+                    @if (! empty($data['has_stallion_delivery']))
+                        <div id="stallion-delivery-block" class="rounded-xl border border-sky-200 bg-sky-50 p-4 mb-6">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <p class="text-sm font-bold text-sky-900">Stallion King Delivery</p>
+                                <span class="text-[11px] font-semibold uppercase tracking-wide text-sky-700">Stallion King Logistics</span>
+                            </div>
+                            <p class="text-xs text-sky-700 mt-1">These items travel from the vendor's Stallion pickup origin. Choose your delivery area and method; the fee updates instantly.</p>
+
+                            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="sm:col-span-2">
+                                    <p class="text-xs font-semibold text-gray-500 uppercase mb-1">Pickup origin</p>
+                                    <div class="space-y-1" id="stallion-pickup-list">
+                                        @forelse ($data['stallion_pickups'] ?? [] as $pickup)
+                                            <p class="text-sm text-gray-800">
+                                                <span class="font-semibold">{{ $pickup['pickup_name'] ?? 'Not configured' }}</span>
+                                                @if (! empty($pickup['vendor_names']))
+                                                    <span class="text-gray-500">— {{ implode(', ', $pickup['vendor_names']) }}</span>
+                                                @endif
+                                            </p>
+                                        @empty
+                                            <p class="text-sm text-red-600">Pickup origin is not configured. Please contact support.</p>
+                                        @endforelse
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Stallion Delivery Area *</label>
+                                    <select name="stallion_axis_id" id="stallion-axis-id" class="w-full text-sm rounded-lg border-gray-300 focus:border-sky-500 focus:ring-sky-500">
+                                        <option value="">Select delivery area</option>
+                                        @foreach ($stallionAxes as $axis)
+                                            <option value="{{ $axis->id }}" @selected((string) old('stallion_axis_id', $data['stallion_axis_id'] ?? '') === (string) $axis->id)>{{ $axis->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Stallion Delivery Method *</label>
+                                    <select name="stallion_delivery_method" id="stallion-method" class="w-full text-sm rounded-lg border-gray-300 focus:border-sky-500 focus:ring-sky-500">
+                                        <option value="">Select method</option>
+                                        @foreach (['bike' => 'Bike', 'shuttle' => 'Shuttle', 'van' => 'Van'] as $value => $label)
+                                            <option value="{{ $value }}" @selected(old('stallion_delivery_method', $data['stallion_delivery_method'] ?? '') === $value)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                    <p class="text-[11px] text-gray-500 mt-1">A method surcharge is added to the base fee.</p>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <div id="stallion-message" class="hidden rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800"></div>
+                                    <div id="stallion-breakdown" class="mt-2 space-y-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="text-xs font-semibold text-gray-500 uppercase mb-1.5 block">Delivery Method *</label>
@@ -197,6 +247,12 @@
                                 <div class="flex justify-between text-gray-600"><span>Black Butcher Delivery ({{ ucfirst($data['black_butcher_delivery_location']) }})</span><span data-bb-checkout-fee>{{ $data['black_butcher_delivery_fee'] > 0 ? '₦' . number_format($data['black_butcher_delivery_fee'], 2) : 'FREE DELIVERY' }}</span></div>
                             </div>
                         @endif
+                        @if (! empty($data['has_stallion_delivery']))
+                            <div id="stallion-summary-row" class="flex justify-between text-gray-600">
+                                <span>Stallion King delivery</span>
+                                <span id="stallion-summary-fee">{{ $data['stallion_ready'] ? '₦' . number_format($data['stallion_delivery_fee'], 2) : 'Select area & method' }}</span>
+                            </div>
+                        @endif
                         <div class="flex justify-between text-gray-600"><span>Delivery</span><span id="checkout-delivery-fee">₦{{ number_format($data['shipping_fee'], 2) }}</span></div>
                     </div>
 
@@ -281,35 +337,177 @@
 
         const deliveryType = document.getElementById('delivery-type');
         const deliveryState = document.getElementById('delivery-state');
+        const deliveryLga = document.querySelector('input[name="delivery_lga"]');
+        const deliveryCity = document.querySelector('input[name="delivery_city"]');
+        const deliveryAddress = document.querySelector('textarea[name="delivery_address"]');
+        const pickupLocationSelect = document.querySelector('select[name="pickup_location"]');
+        const stallionBlock = document.getElementById('stallion-delivery-block');
+        const stallionAxis = document.getElementById('stallion-axis-id');
+        const stallionMethod = document.getElementById('stallion-method');
+        const stallionBreakdown = document.getElementById('stallion-breakdown');
+        const stallionMessage = document.getElementById('stallion-message');
+
+        const STALLION_METHODS = ['bike', 'shuttle', 'van'];
+
+        function money(amount) {
+            return '₦' + Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function percent(value) {
+            return Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+        }
+
+        function isPickupDelivery(type) {
+            return ['pickup', 'community_delivery'].includes(type);
+        }
+
+        function syncStallionVisibility() {
+            const isPickup = isPickupDelivery(deliveryType.value);
+            // Stallion pricing only applies to home/express/same-day delivery.
+            if (stallionBlock) stallionBlock.classList.toggle('hidden', isPickup);
+            const summaryRow = document.getElementById('stallion-summary-row');
+            if (summaryRow) summaryRow.classList.toggle('hidden', isPickup);
+        }
+
+        function setStallionMethodAvailability(quotes) {
+            if (!stallionMethod) return;
+
+            const available = { bike: true, shuttle: true, van: true };
+            let knowsAvailability = false;
+
+            (quotes || []).forEach(quote => {
+                if (!quote.available_methods) return;
+                knowsAvailability = true;
+                STALLION_METHODS.forEach(method => {
+                    if (!quote.available_methods[method] || !quote.available_methods[method].available) {
+                        available[method] = false;
+                    }
+                });
+            });
+
+            Array.from(stallionMethod.options).forEach(option => {
+                if (!option.value) return;
+                const isAvailable = !knowsAvailability || available[option.value];
+                option.disabled = !isAvailable;
+                if (!isAvailable && option.selected) {
+                    stallionMethod.value = '';
+                }
+            });
+        }
+
+        function renderStallionBreakdown(stallion) {
+            if (!stallionBreakdown) return;
+
+            const quotes = (stallion && stallion.quotes) ? stallion.quotes : [];
+            setStallionMethodAvailability(quotes);
+
+            stallionBreakdown.innerHTML = quotes.map(quote => {
+                const header = `<div class="flex justify-between gap-2 font-semibold text-gray-900">
+                        <span>${quote.vendor_name || ''}</span>
+                        <span class="text-xs font-normal text-gray-500">${quote.pickup_location?.name || ''} → ${quote.axis?.name || ''}</span>
+                    </div>`;
+
+                if (quote.success) {
+                    return `<div class="rounded-lg bg-white border border-sky-100 p-3 text-sm">
+                        ${header}
+                        <div class="mt-2 space-y-1 text-gray-600">
+                            <div class="flex justify-between"><span>Base fee</span><span>${money(quote.base_fee)}</span></div>
+                            <div class="flex justify-between"><span>Surcharge (${percent(quote.surcharge_percent)}%)</span><span>${money(quote.surcharge_amount)}</span></div>
+                            <div class="flex justify-between border-t border-gray-100 pt-1 font-bold text-sky-800"><span>Method total</span><span>${money(quote.total_fee)}</span></div>
+                        </div>
+                    </div>`;
+                }
+
+                return `<div class="rounded-lg bg-white border border-red-100 p-3 text-sm">
+                    ${header}
+                    <p class="text-xs text-red-600 mt-1">${quote.message || 'This route is unavailable.'}</p>
+                </div>`;
+            }).join('');
+
+            if (stallionMessage) {
+                const failures = quotes
+                    .filter(quote => !quote.success && quote.message)
+                    .map(quote => quote.message);
+
+                if (failures.length) {
+                    stallionMessage.textContent = failures[0];
+                    stallionMessage.classList.remove('hidden');
+                } else {
+                    stallionMessage.classList.add('hidden');
+                    stallionMessage.textContent = '';
+                }
+            }
+
+            const summaryRow = document.getElementById('stallion-summary-row');
+            const summaryFee = document.getElementById('stallion-summary-fee');
+            if (summaryRow && summaryFee) {
+                const showSummary = !!(stallion && stallion.enabled) && !isPickupDelivery(deliveryType.value);
+                summaryRow.classList.toggle('hidden', !showSummary);
+                if (showSummary) {
+                    summaryFee.textContent = stallion.ready
+                        ? money(stallion.delivery_fee)
+                        : 'Select area & method';
+                }
+            }
+        }
 
         async function updateDelivery() {
             const type = deliveryType.value;
-            const state = deliveryState.value;
-            const payload = { state, delivery_type: type };
-            
+            syncStallionVisibility();
+
+            const payload = {
+                delivery_state: deliveryState.value,
+                delivery_type: type,
+                delivery_lga: deliveryLga ? deliveryLga.value : '',
+                delivery_city: deliveryCity ? deliveryCity.value : '',
+                delivery_address: deliveryAddress ? deliveryAddress.value : '',
+                pickup_location: pickupLocationSelect ? pickupLocationSelect.value : '',
+                stallion_axis_id: (stallionAxis && !isPickupDelivery(type)) ? stallionAxis.value : '',
+                stallion_delivery_method: (stallionMethod && !isPickupDelivery(type)) ? stallionMethod.value : '',
+            };
+
             // Include Black Butcher delivery data if applicable
             const bbLocationInput = document.getElementById('black-butcher-delivery-location');
             if (bbLocationInput && bbLocationInput.value) {
                 payload.black_butcher_delivery_location = bbLocationInput.value;
                 payload.black_butcher_total_weight = document.querySelector('input[name="black_butcher_total_weight"]')?.value || 0;
             }
-            
+
             const res = await fetch('{{ route("marketplace.checkout.estimate") }}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            const data = await res.json();
-            if (data.delivery_fee !== undefined) {
-                document.getElementById('checkout-delivery-fee').textContent = '₦' + Number(data.delivery_fee).toLocaleString(undefined, { minimumFractionDigits: 2 });
-                const baseTotal = {{ (float) $data['subtotal'] }};
-                const newTotal = baseTotal + Number(data.delivery_fee) - {{ (float) $data['coupon_discount'] }};
-                document.getElementById('checkout-total').textContent = '₦' + newTotal.toLocaleString(undefined, { minimumFractionDigits: 2 });
+
+            let data = {};
+            try {
+                data = await res.json();
+            } catch (e) {
+                data = { success: false, message: 'Unable to update delivery pricing. Please try again.' };
             }
+
+            if (!res.ok || data.success === false) {
+                if (stallionMessage) {
+                    stallionMessage.textContent = data.message || 'Unable to update delivery pricing. Please try again.';
+                    stallionMessage.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (data.delivery_fee !== undefined) {
+                document.getElementById('checkout-delivery-fee').textContent = money(data.delivery_fee);
+            }
+            // The server is the source of truth for the grand total.
+            if (data.total !== undefined) {
+                document.getElementById('checkout-total').textContent = money(data.total);
+            }
+
+            renderStallionBreakdown(data.stallion);
+
             // Update Black Butcher specific display if present in response
             if (data.black_butcher_delivery_fee !== undefined) {
                 const feeText = data.black_butcher_delivery_fee > 0
-                    ? '₦' + Number(data.black_butcher_delivery_fee).toLocaleString(undefined, { minimumFractionDigits: 2 })
+                    ? money(data.black_butcher_delivery_fee)
                     : (data.black_butcher_delivery_fee === 0 ? 'FREE DELIVERY' : 'Select location in cart');
 
                 document.querySelectorAll('#bb-checkout-fee-display, [data-bb-checkout-fee]').forEach(el => {
@@ -332,8 +530,23 @@
                 }
             }
         }
+
         deliveryType.addEventListener('change', updateDelivery);
         deliveryState.addEventListener('change', updateDelivery);
+        if (stallionAxis) stallionAxis.addEventListener('change', updateDelivery);
+        if (stallionMethod) stallionMethod.addEventListener('change', updateDelivery);
+        [deliveryLga, deliveryCity, deliveryAddress].forEach(el => {
+            if (!el) return;
+            el.addEventListener('change', updateDelivery);
+            el.addEventListener('blur', updateDelivery);
+        });
+        if (pickupLocationSelect) pickupLocationSelect.addEventListener('change', updateDelivery);
+
+        syncStallionVisibility();
+        // Re-price immediately when the page is shown with a saved area/method.
+        if ((stallionAxis && stallionAxis.value) || (stallionMethod && stallionMethod.value)) {
+            updateDelivery();
+        }
     </script>
     @endpush
 @endsection

@@ -85,6 +85,9 @@
                     @if ($order->coupon_discount > 0)
                         <div class="flex justify-between text-emerald-600"><span>Coupon ({{ $order->coupon_code }})</span><span>-₦{{ number_format($order->coupon_discount, 2) }}</span></div>
                     @endif
+                    @if ($order->stallion_total_fee)
+                        <div class="flex justify-between text-sky-700"><span>Stallion King delivery <span class="text-xs text-gray-500">(in shipping)</span></span><span>₦{{ number_format($order->stallion_total_fee, 2) }}</span></div>
+                    @endif
                     <div class="flex justify-between text-gray-600"><span>Delivery</span><span>₦{{ number_format($order->shipping_fee, 2) }}</span></div>
                     @if ($order->wallet_amount > 0)
                         <div class="flex justify-between text-blue-600"><span>Paid via Wallet</span><span>₦{{ number_format($order->wallet_amount, 2) }}</span></div>
@@ -191,6 +194,16 @@
                             <p class="text-sm text-emerald-700">Location: <strong>{{ ucfirst($order->black_butcher_delivery_location) }}</strong></p>
                             <p class="text-sm text-emerald-700">Total Weight: <strong>{{ rtrim(rtrim(number_format($order->black_butcher_total_weight, 2), '0'), '.') }} kg</strong></p>
                             <p class="text-sm text-emerald-700">Delivery Fee: <strong>₦{{ number_format($order->black_butcher_delivery_fee, 2) }}</strong></p>
+                        </div>
+                    @endif
+                    @if ($order->stallion_provider)
+                        <div class="mt-3 p-3 bg-sky-50 rounded-lg border border-sky-100">
+                            <p class="font-semibold text-sky-800">Stallion King Delivery</p>
+                            <p class="text-sm text-sky-700">Pickup: <strong>{{ $order->stallion_pickup_location_name ?? '—' }}</strong></p>
+                            <p class="text-sm text-sky-700">Area: <strong>{{ $order->stallion_delivery_axis_name ?? '—' }}</strong> · Method: <strong>{{ ucfirst($order->stallion_delivery_method ?? '—') }}</strong></p>
+                            <p class="text-sm text-sky-700">Base fee: <strong>₦{{ number_format($order->stallion_base_fee ?? 0, 2) }}</strong></p>
+                            <p class="text-sm text-sky-700">Surcharge ({{ rtrim(rtrim(number_format((float) ($order->stallion_surcharge_percent ?? 0), 2), '0'), '.') }}%): <strong>₦{{ number_format($order->stallion_surcharge_amount ?? 0, 2) }}</strong></p>
+                            <p class="text-sm text-sky-700">Delivery total: <strong>₦{{ number_format($order->stallion_total_fee ?? 0, 2) }}</strong></p>
                         </div>
                     @endif
                 </div>

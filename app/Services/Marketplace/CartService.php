@@ -280,4 +280,74 @@ class CartService
     {
         return optional($product?->vendor)->slug === 'black-butcher';
     }
+
+    public function isStallionEligibleProduct(?Product $product): bool
+    {
+        $vendor = $product?->vendor;
+        return $vendor
+            && ! $this->isBlackButcherProduct($product)
+            && (bool) $vendor->stallion_enabled
+            && ! empty($vendor->stallion_pickup_location_id);
+    }
+
+    public function hasStallionEligibleProducts(User $user): bool
+    {
+        return $this->getCart($user)->contains(fn ($item) => $this->isStallionEligibleProduct($item->product));
+    }
+
+    public function getStallionCartItems(User $user): \Illuminate\Support\Collection
+    {
+        return $this->getCart($user)->filter(fn ($item) => $this->isStallionEligibleProduct($item->product));
+    }
+
+    public function getLegacyDeliveryItems(User $user): \Illuminate\Support\Collection
+    {
+        return $this->getCart($user)->filter(fn ($item) => $item->product && ! $this->isBlackButcherProduct($item->product) && ! $this->isStallionEligibleProduct($item->product));
+    }
+
+    /**
+     * Stallion items grouped by vendor pickup origin. Vendors sharing a pickup
+     * location are delivered together under a single quote, so they are grouped
+     * by pickup id while still listing every participating vendor.
+     *
+     * @return array<int, array{vendor: Vendor, vendors: \Illuminate\Support\Collection, pickup_location_id:int, items: \Illuminate\Support\Collection}>
+     */
+    public function stallionGroups(User $user): array
+    {
+        $groups = [];
+        foreach ($this->getStallionCartItems($user) as $item) {
+            $vendor = $item->product->vendor;
+            $key = (int) $vendor->stallion_pickup_location_id;
+            if (! isset($groups[$key])) {
+                $groups[$key] = [
+                    'vendor' => $vendor,
+                    'vendors' => collect(),
+                    'pickup_location_id' => $key,
+                    'items' => collect(),
+                ];
+            }
+            $groups[$key]['vendors']->put($vendor->id, $vendor);
+            $groups[$key]['items']->push($item);
+        }
+        return $groups;
+    }
+
+    /**
+     * Stallion-enabled vendors in the cart that have no pickup origin assigned.
+     * These must block checkout: falling back to a legacy fee would charge an
+     * arbitrary amount the customer never agreed to.
+     *
+     * @return \Illuminate\Support\Collection<int, Vendor>
+     */
+    public function stallionMisconfiguredVendors(User $user): \Illuminate\Support\Collection
+    {
+        return $this->getCart($user)
+            ->map(fn ($item) => $item->product?->vendor)
+            ->filter(fn ($vendor) => $vendor
+                && strtolower((string) $vendor->slug) !== 'black-butcher'
+                && (bool) $vendor->stallion_enabled
+                && empty($vendor->stallion_pickup_location_id))
+            ->unique('id')
+            ->values();
+    }
 }

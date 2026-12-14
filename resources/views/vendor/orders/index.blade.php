@@ -92,6 +92,12 @@
                         Buyer: {{ $order->user?->full_name ?? 'Customer' }}
                         @if ($order->delivery_state) · Deliver to {{ $order->delivery_state }} @endif
                     </p>
+                    @if ($order->stallion_provider)
+                    <p class="mt-0.5 text-[11px] text-sky-700">
+                        Stallion King: {{ ucfirst($order->stallion_delivery_method ?? '—') }} · {{ $order->stallion_delivery_axis_name ?? '—' }}
+                        · Pickup {{ $order->stallion_pickup_location_name ?? '—' }}
+                    </p>
+                    @endif
                     @endif
                 </div>
 

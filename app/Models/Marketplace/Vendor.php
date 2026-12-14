@@ -18,12 +18,14 @@ class Vendor extends Model
         'user_id', 'name', 'slug', 'business_name', 'email', 'phone', 'logo',
         'description', 'address', 'city', 'state', 'status', 'rating',
         'review_count', 'commission_rate', 'wallet_balance',
+        'stallion_pickup_location_id', 'stallion_enabled',
     ];
 
     protected $casts = [
         'rating' => 'decimal:2',
         'commission_rate' => 'decimal:2',
         'wallet_balance' => 'decimal:2',
+        'stallion_enabled' => 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -61,8 +63,15 @@ class Vendor extends Model
         return $this->status === 'approved';
     }
 
+    public function stallionPickupLocation(): BelongsTo
+    {
+        return $this->belongsTo(StallionPickupLocation::class, 'stallion_pickup_location_id');
+    }
+
     public function isPending(): bool
     {
         return $this->status === 'pending';
     }
 }
+
+

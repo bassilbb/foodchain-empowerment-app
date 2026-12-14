@@ -32,6 +32,10 @@ class ServiceChargeLedgerTest extends TestCase
     {
         parent::setUp();
 
+        // Legacy zone delivery is admin-gated; these ledger expectations include
+        // the ₦1,500 delivery fee, so activate the gate for this suite.
+        \App\Models\Marketplace\StallionLogisticsSetting::set('zone_delivery_enabled', '1');
+
         $this->resetPricingCache();
 
         $this->buyer = User::factory()->create([

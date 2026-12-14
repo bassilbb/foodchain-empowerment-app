@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             BlogPostSeeder::class,
             PartnerSeeder::class,
             MarketplaceSeeder::class,
+            StallionKingLogisticsSeeder::class,
             FumiStoreSeeder::class,
             OpeyemiSeeder::class,
         ]);

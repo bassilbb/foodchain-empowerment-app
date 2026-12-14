@@ -19,6 +19,7 @@ class CheckoutController extends Controller
         private MarketplaceDeliveryService $deliveryService,
         private CouponService $couponService,
         private PaymentMethodSettings $paymentMethods,
+        private \App\Services\Marketplace\StallionKingDeliveryService $stallionDelivery,
     ) {
     }
 
@@ -27,8 +28,9 @@ class CheckoutController extends Controller
         $user = auth()->user();
 
         $data = $this->orderService->buildCheckoutData($user, $request->only([
-            'coupon_code', 'delivery_state', 'delivery_lga', 'delivery_type', 'pickup_location',
+            'coupon_code', 'delivery_state', 'delivery_lga', 'delivery_city', 'delivery_address', 'delivery_type', 'pickup_location',
             'black_butcher_delivery_location', 'black_butcher_total_weight',
+            'stallion_axis_id', 'stallion_delivery_method',
         ]));
 
         if (! $data['success']) {
@@ -40,11 +42,16 @@ class CheckoutController extends Controller
         $paymentMethods = $this->paymentMethods->enabledLabels();
         $defaultPaymentMethod = array_key_first($paymentMethods);
 
+        $stallionAxes = $this->stallionDelivery->axes();
+        $stallionPickupLocations = $this->stallionDelivery->pickupLocations();
+
         return view('marketplace.checkout', [
             'data' => $data,
             'states' => $this->deliveryService->getStates(),
             'zones' => $this->deliveryService->getZones(),
             'pickupLocations' => \App\Models\PickupLocation::active()->get(),
+            'stallionAxes' => $stallionAxes,
+            'stallionPickupLocations' => $stallionPickupLocations,
             'deliveryTypes' => [
                 'home_delivery' => 'Home Delivery',
                 'express' => 'Express Delivery',
@@ -63,66 +70,60 @@ class CheckoutController extends Controller
     public function estimate(Request $request)
     {
         $request->validate([
-            'state' => 'required|string',
+            'state' => 'nullable|string',
+            'delivery_state' => 'nullable|string',
             'lga' => 'nullable|string',
+            'delivery_lga' => 'nullable|string',
+            'city' => 'nullable|string',
+            'delivery_city' => 'nullable|string',
+            'delivery_address' => 'nullable|string',
             'delivery_type' => 'required|string',
+            'pickup_location' => 'nullable|string',
             'black_butcher_delivery_location' => 'nullable|string|in:island,mainland',
             'black_butcher_total_weight' => 'nullable|numeric|min:0',
+            'stallion_axis_id' => 'nullable|integer',
+            'stallion_delivery_method' => 'nullable|string|in:bike,shuttle,van',
         ]);
 
         $user = auth()->user();
-        $cartItems = $this->cartService->getCart($user);
-        $subtotal = $this->cartService->getSubtotal($user);
+        $inputs = $request->only([
+            'delivery_state', 'delivery_lga', 'delivery_city', 'delivery_address', 'delivery_type', 'pickup_location',
+            'black_butcher_delivery_location', 'black_butcher_total_weight',
+            'stallion_axis_id', 'stallion_delivery_method', 'coupon_code',
+        ]);
+        // Older clients (and the Black Butcher tests) post `state`/`lga`/`city`.
+        // Normalise them so the service always reads one set of keys.
+        $inputs['delivery_state'] = $inputs['delivery_state'] ?? $request->input('state');
+        $inputs['delivery_lga'] = $inputs['delivery_lga'] ?? $request->input('lga');
+        $inputs['delivery_city'] = $inputs['delivery_city'] ?? $request->input('city');
 
-        $nonBlackButcherItems = $cartItems->filter(fn ($item) => ! $this->cartService->isBlackButcherProduct($item->product));
-        $nonBlackButcherWeight = $this->cartService->totalWeightInKg($nonBlackButcherItems);
-        $nonBlackButcherSubtotal = $nonBlackButcherItems->sum(fn ($item) => (float) ($item->product->effective_price ?? $item->product->price ?? 0) * $item->quantity);
+        $checkout = $this->orderService->buildCheckoutData($user, $inputs);
 
-        $result = $nonBlackButcherItems->isNotEmpty()
-            ? $this->deliveryService->calculate([
-                'state' => $request->input('state'),
-                'lga' => $request->input('lga'),
-                'delivery_type' => $request->input('delivery_type'),
-                'subtotal' => $nonBlackButcherSubtotal,
-                'weight' => $nonBlackButcherWeight,
-                'user' => $user,
-            ])
-            : ['delivery_fee' => 0.0, 'estimated_days' => null, 'estimated_delivery_date' => null];
-
-        $blackButcherFee = 0.0;
-        $blackButcherInfo = null;
-        $blackButcherMessage = null;
-        $hasBlackButcher = $this->cartService->hasBlackButcherProducts($user);
-        $bbLocation = $request->input('black_butcher_delivery_location')
-            ?? session('black_butcher_delivery_location');
-        $bbLocation = $bbLocation ? strtolower(trim((string) $bbLocation)) : null;
-
-        if ($hasBlackButcher && in_array($bbLocation, ['island', 'mainland'], true)) {
-            // Backend is the source of truth for weight: always calculate
-            // from the cart (actual unit weight × quantity). A client-posted
-            // black_butcher_total_weight is ignored so it cannot be tampered
-            // with to claim free delivery below 150kg.
-            $bbWeight = $this->cartService->getBlackButcherTotalWeight($user);
-            $blackButcherInfo = $this->deliveryService->calculateBlackButcherDeliveryFee(
-                $bbLocation,
-                $bbWeight
-            );
-            $blackButcherFee = $blackButcherInfo['delivery_fee'];
-            $blackButcherMessage = $blackButcherInfo['message'] ?? null;
+        if (! ($checkout['success'] ?? false)) {
+            return response()->json(['success' => false, 'message' => $checkout['message'] ?? 'Unable to estimate delivery.'], 422);
         }
 
-        $totalDeliveryFee = (float) $result['delivery_fee'] + $blackButcherFee;
+        $bbLocation = $request->input('black_butcher_delivery_location') ?? session('black_butcher_delivery_location');
+        $bbLocation = $bbLocation ? strtolower(trim((string) $bbLocation)) : null;
 
         return response()->json([
-            'delivery_fee' => $totalDeliveryFee,
+            'success' => true,
+            'delivery_fee' => (float) $checkout['shipping_fee'],
             'service_charge' => 0,
             'service_charge_rate' => 0,
-            'estimated_days' => $result['estimated_days'],
-            'estimated_delivery_date' => $result['estimated_delivery_date'] ?? null,
-            'total' => round($subtotal + $totalDeliveryFee, 2),
-            'black_butcher_delivery_fee' => $blackButcherFee,
+            'estimated_days' => $checkout['estimated_delivery_date'] ?? null,
+            'estimated_delivery_date' => $checkout['estimated_delivery_date'] ?? null,
+            'total' => (float) $checkout['total'],
+            'black_butcher_delivery_fee' => (float) ($checkout['black_butcher_delivery_fee'] ?? 0),
             'black_butcher_delivery_location' => $bbLocation,
-            'black_butcher_message' => $blackButcherMessage,
+            'black_butcher_message' => $checkout['black_butcher_delivery_info']['message'] ?? null,
+            'stallion' => [
+                'enabled' => (bool) ($checkout['has_stallion_delivery'] ?? false),
+                'ready' => (bool) ($checkout['stallion_ready'] ?? false),
+                'delivery_fee' => (float) ($checkout['stallion_delivery_fee'] ?? 0),
+                'pickups' => $checkout['stallion_pickups'] ?? [],
+                'quotes' => $checkout['stallion_quotes'] ?? [],
+            ],
         ]);
     }
     public function applyCoupon(Request $request)
@@ -171,6 +172,8 @@ class CheckoutController extends Controller
             'note' => 'nullable|string|max:1000',
             'black_butcher_delivery_location' => 'nullable|string|in:island,mainland',
             'black_butcher_total_weight' => 'nullable|numeric|min:0',
+            'stallion_axis_id' => 'nullable|integer',
+            'stallion_delivery_method' => 'nullable|string|in:bike,shuttle,van',
         ], [
             'payment_method.in' => 'The selected payment method is not available. Please choose another method.',
         ]);

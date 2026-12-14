@@ -34,6 +34,10 @@ class CheckoutPaymentTest extends TestCase
     {
         parent::setUp();
 
+        // These payment-flow tests predate the admin zone-fee gate and assume the
+        // legacy zone delivery fee is active, so opt in explicitly here.
+        \App\Models\Marketplace\StallionLogisticsSetting::set('zone_delivery_enabled', '1');
+
         $this->resetPricingCache();
 
         $this->buyer = User::factory()->create([

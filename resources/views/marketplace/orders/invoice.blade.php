@@ -90,6 +90,25 @@
         </div>
         @endif
 
+        {{-- Stallion King Delivery Details --}}
+        @if ($order->stallion_provider)
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px; margin: 16px 0;">
+            <h3 style="color: #1d4ed8; font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Stallion King Delivery</h3>
+            <div style="display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+                <div>
+                    <p style="color: #1d4ed8; margin: 2px 0;"><strong>Pickup:</strong> {{ $order->stallion_pickup_location_name ?? '—' }}</p>
+                    <p style="color: #1d4ed8; margin: 2px 0;"><strong>Area:</strong> {{ $order->stallion_delivery_axis_name ?? '—' }}</p>
+                    <p style="color: #1d4ed8; margin: 2px 0;"><strong>Method:</strong> {{ ucfirst($order->stallion_delivery_method ?? '—') }}</p>
+                </div>
+                <div>
+                    <p style="color: #1d4ed8; margin: 2px 0;"><strong>Base Fee:</strong> ₦{{ number_format($order->stallion_base_fee ?? 0, 2) }}</p>
+                    <p style="color: #1d4ed8; margin: 2px 0;"><strong>Surcharge ({{ rtrim(rtrim(number_format((float) ($order->stallion_surcharge_percent ?? 0), 2), '0'), '.') }}%):</strong> ₦{{ number_format($order->stallion_surcharge_amount ?? 0, 2) }}</p>
+                    <p style="color: #1d4ed8; margin: 2px 0;"><strong>Delivery Total:</strong> ₦{{ number_format($order->stallion_total_fee ?? 0, 2) }}</p>
+                </div>
+            </div>
+        </div>
+        @endif
+
         {{-- Each stored unit_price/total_price already embeds the hidden
              per-product service charge. Never render it as a separate row. --}}
         <table>
@@ -122,6 +141,9 @@
             @endif
             @if ($order->discount_amount > 0)
                 <div><span>Discount</span><span>-₦{{ number_format($order->discount_amount, 2) }}</span></div>
+            @endif
+            @if ($order->stallion_total_fee)
+                <div style="font-size:12px; color:#1d4ed8;"><span>Stallion King delivery (in shipping)</span><span>₦{{ number_format($order->stallion_total_fee, 2) }}</span></div>
             @endif
             <div><span>Delivery</span><span>₦{{ number_format($order->shipping_fee, 2) }}</span></div>
             <div class="grand"><span>Total</span><span>₦{{ number_format($order->total, 2) }}</span></div>

@@ -101,6 +101,24 @@
                 <span style="font-weight: 600; color: #059669;">{{ $order->black_butcher_delivery_fee > 0 ? format_currency($order->black_butcher_delivery_fee) : 'FREE DELIVERY' }}</span>
             </div>
             @endif
+            @if($order->stallion_provider)
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
+                <span style="color: #1d4ed8; font-weight: 600;">Stallion King Delivery</span>
+                <span style="font-weight: 600; color: #1d4ed8;">{{ ucfirst($order->stallion_delivery_method ?? '—') }} · {{ $order->stallion_delivery_axis_name ?? '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
+                <span style="color: #1d4ed8;">Pickup Origin</span>
+                <span style="font-weight: 600; color: #1d4ed8;">{{ $order->stallion_pickup_location_name ?? '—' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
+                <span style="color: #1d4ed8;">Base + Surcharge ({{ rtrim(rtrim(number_format((float) ($order->stallion_surcharge_percent ?? 0), 2), '0'), '.') }}%)</span>
+                <span style="font-weight: 600; color: #1d4ed8;">{{ format_currency($order->stallion_base_fee ?? 0) }} + {{ format_currency($order->stallion_surcharge_amount ?? 0) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
+                <span style="color: #1d4ed8;">Stallion Total (in shipping)</span>
+                <span style="font-weight: 700; color: #1d4ed8;">{{ format_currency($order->stallion_total_fee ?? 0) }}</span>
+            </div>
+            @endif
             <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9;">
                 <span style="color: #64748b;">Delivery Address</span>
                 <span style="font-weight: 600; color: #1e293b; text-align: right; max-width: 60%;">{{ $order->delivery_address ?? '—' }}</span>
@@ -146,6 +164,12 @@
             @elseif($order->black_butcher_delivery_location && $order->black_butcher_delivery_fee === 0)
             <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #f0fdf4;">
                 <span style="color: #065f46;">Black Butcher Delivery Fee</span><span style="font-weight: 600; color: #059669;">FREE DELIVERY</span>
+            </div>
+            @endif
+            @if($order->stallion_total_fee)
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; background: #eff6ff;">
+                <span style="color: #1d4ed8;">Stallion King Delivery <span style="font-size: 11px; color: #64748b;">(included in shipping)</span></span>
+                <span style="font-weight: 600; color: #1d4ed8;">{{ format_currency($order->stallion_total_fee) }}</span>
             </div>
             @endif
             <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9;">

@@ -403,7 +403,51 @@ class MarketplaceController extends Controller
 
         $revenue = OrderItem::where('vendor_id', $vendor->id)->whereHas('order', fn ($q) => $q->where('status', 'delivered'))->sum('total_price');
 
-        return view('admin.marketplace.vendor-show', ['vendor' => $vendor, 'revenue' => $revenue]);
+        $stallion = app(\App\Services\Marketplace\StallionKingDeliveryService::class);
+
+        return view('admin.marketplace.vendor-show', [
+            'vendor' => $vendor,
+            'revenue' => $revenue,
+            'stallionPickupLocations' => \App\Models\Marketplace\StallionPickupLocation::orderBy('sort_order')->orderBy('name')->get(),
+            'isBlackButcher' => $stallion->isBlackButcherVendor($vendor),
+        ]);
+    }
+
+    public function vendorUpdateStallion(Request $request, Vendor $vendor)
+    {
+        $stallion = app(\App\Services\Marketplace\StallionKingDeliveryService::class);
+
+        if ($stallion->isBlackButcherVendor($vendor)) {
+            return back()->with('error', 'Black Butcher keeps its weight-based delivery and cannot use Stallion King.');
+        }
+
+        $data = $request->validate([
+            'stallion_pickup_location_id' => 'nullable|integer|exists:stallion_pickup_locations,id',
+            'stallion_enabled' => 'nullable|boolean',
+        ]);
+
+        $enabled = $request->boolean('stallion_enabled');
+
+        if ($enabled && empty($data['stallion_pickup_location_id'])) {
+            return back()->with('error', 'Assign a Stallion pickup location before enabling Stallion King delivery.');
+        }
+
+        $vendor->update([
+            'stallion_pickup_location_id' => $data['stallion_pickup_location_id'] ?: null,
+            'stallion_enabled' => $enabled,
+        ]);
+
+        AuditService::log(
+            'vendor.stallion',
+            $vendor,
+            [
+                'stallion_pickup_location_id' => $vendor->stallion_pickup_location_id,
+                'stallion_enabled' => $vendor->stallion_enabled,
+            ],
+            'Stallion King delivery '.($vendor->stallion_enabled ? 'enabled' : 'disabled').' for "'.($vendor->business_name ?? $vendor->name).'".',
+        );
+
+        return back()->with('success', 'Stallion King delivery settings updated.');
     }
 
     public function vendorUpdateStatus(Request $request, Vendor $vendor)

@@ -53,6 +53,10 @@ class MarketplaceEndToEndTest extends TestCase
     {
         parent::setUp();
 
+        // Legacy zone delivery is admin-gated; this journey asserts the zone fee,
+        // so activate it for the end-to-end scenario.
+        \App\Models\Marketplace\StallionLogisticsSetting::set('zone_delivery_enabled', '1');
+
         $this->resetPricingCache();
 
         $this->lagos = NigerianState::create([

@@ -24,6 +24,7 @@ class OrderService
         private MarketplaceNotificationService $notificationService,
         private ServiceChargeService $serviceCharge,
         private ServiceChargeLedgerService $serviceChargeLedger,
+        private StallionKingDeliveryService $stallionDelivery,
     ) {
     }
 
@@ -89,23 +90,89 @@ class OrderService
             ->values()
             ->all();
 
-        // Isolate non-Black Butcher items so Black Butcher products are not double-charged standard delivery
-        $nonBlackButcherItems = $cartItems->filter(fn ($item) => ! $this->cartService->isBlackButcherProduct($item->product));
-        $nonBlackButcherWeight = $this->cartService->totalWeightInKg($nonBlackButcherItems);
-        $nonBlackButcherSubtotal = $nonBlackButcherItems->sum(fn ($item) => (float) ($item->product->effective_price ?? $item->product->price ?? 0) * $item->quantity);
+        // Stallion King delivery for eligible non-Black-Butcher vendors.
+        $stallionGroups = $this->cartService->stallionGroups($user);
+        $hasStallion = ! empty($stallionGroups);
+        $stallionQuotes = [];
+        $stallionDeliveryFee = 0.0;
+        $stallionAxisId = $data['stallion_axis_id'] ?? null;
+        $stallionMethod = $data['stallion_delivery_method'] ?? null;
+        $deliveryType = $data['delivery_type'] ?? 'home_delivery';
+        $deliveryState = $data['delivery_state'] ?? $data['state'] ?? 'Lagos';
+        $isPickupType = in_array($deliveryType, ['pickup', 'community_delivery'], true);
 
-        $delivery = $nonBlackButcherItems->isNotEmpty()
+        // A vendor that opted into Stallion but has no pickup origin assigned
+        // must never be quietly priced with a legacy fee.
+        if (! $isPickupType) {
+            $misconfiguredVendors = $this->cartService->stallionMisconfiguredVendors($user);
+            if ($misconfiguredVendors->isNotEmpty()) {
+                return [
+                    'success' => false,
+                    'message' => 'Delivery is not configured for '
+                        .$misconfiguredVendors->map(fn ($v) => $v->business_name ?: $v->name)->implode(', ')
+                        .'. Please contact support.',
+                ];
+            }
+        }
+
+        $stallionPickups = [];
+        foreach ($stallionGroups as $group) {
+            $pickupName = \App\Models\Marketplace\StallionPickupLocation::find($group['pickup_location_id'])?->name;
+            $stallionPickups[] = [
+                'pickup_location_id' => $group['pickup_location_id'],
+                'pickup_name' => $pickupName,
+                'vendor_names' => $group['vendors']->map(fn ($v) => $v->business_name ?: $v->name)->values()->all(),
+            ];
+        }
+
+        if ($hasStallion && ! $isPickupType) {
+            foreach ($stallionGroups as $group) {
+                $vendor = $group['vendor'];
+                if (! $vendor->stallion_pickup_location_id) {
+                    return ['success' => false, 'message' => 'Delivery is not configured for '.$vendor->name.'. Please contact support.'];
+                }
+                $quote = $this->stallionDelivery->quote([
+                    'pickup_location_id' => $vendor->stallion_pickup_location_id,
+                    'axis_id' => $stallionAxisId,
+                    'neighborhood' => $data['delivery_lga'] ?? $data['delivery_city'] ?? null,
+                    'address' => $data['delivery_address'] ?? null,
+                    'lga' => $data['delivery_lga'] ?? null,
+                    'city' => $data['delivery_city'] ?? null,
+                    'delivery_method' => $stallionMethod,
+                ]);
+                $quote['vendor_id'] = $vendor->id;
+                $quote['vendor_name'] = $vendor->business_name ?: $vendor->name;
+                $stallionQuotes[] = $quote;
+
+                if (! ($quote['success'] ?? false)) {
+                    // keep quote for UI but do not silently price
+                    $stallionDeliveryFee = 0.0;
+                } else {
+                    $stallionDeliveryFee += (float) $quote['total_fee'];
+                }
+            }
+        }
+
+        // Legacy zone delivery only for non-BB items that are NOT Stallion-enabled.
+        $legacyItems = $this->cartService->getLegacyDeliveryItems($user);
+        $legacyWeight = $this->cartService->totalWeightInKg($legacyItems);
+        $legacySubtotal = $legacyItems->sum(fn ($item) => (float) ($item->product->effective_price ?? $item->product->price ?? 0) * $item->quantity);
+
+        $zoneDeliveryEnabled = (string) \App\Models\Marketplace\StallionLogisticsSetting::get('zone_delivery_enabled', '0') === '1';
+        $delivery = ($legacyItems->isNotEmpty() && $zoneDeliveryEnabled)
             ? $this->deliveryService->calculate([
-                'state' => $data['delivery_state'] ?? 'Lagos',
+                'state' => $deliveryState,
                 'lga' => $data['delivery_lga'] ?? null,
                 'delivery_type' => $data['delivery_type'] ?? 'home_delivery',
-                'subtotal' => max(0, $nonBlackButcherSubtotal - $couponDiscount),
-                'weight' => $nonBlackButcherWeight,
+                'subtotal' => max(0, $legacySubtotal - $couponDiscount),
+                'weight' => $legacyWeight,
                 'user' => $user,
             ])
             : ['delivery_fee' => 0.0, 'estimated_delivery_date' => null];
 
-        $shippingFee = (float) $delivery['delivery_fee'] + $blackButcherDeliveryFee;
+        $legacyDeliveryFee = $isPickupType ? 0.0 : (float) ($delivery['delivery_fee'] ?? 0);
+        $stallionDeliveryFee = $isPickupType ? 0.0 : $stallionDeliveryFee;
+        $shippingFee = $legacyDeliveryFee + $blackButcherDeliveryFee + $stallionDeliveryFee;
 
         // The per-product charge is already embedded in the prices returned by
         // CartService/MarketplacePricingService. Keeping these legacy keys at
@@ -113,6 +180,8 @@ class OrderService
         $serviceChargeRate = 0;
         $serviceCharge = 0;
         $total = max(0, $subtotal - $couponDiscount + $shippingFee);
+
+        $stallionReady = ! $hasStallion || $isPickupType || (! empty($stallionQuotes) && collect($stallionQuotes)->every(fn ($q) => $q['success'] ?? false));
 
         return [
             'success' => true,
@@ -136,6 +205,14 @@ class OrderService
             'black_butcher_delivery_location' => $blackButcherDeliveryLocation,
             'black_butcher_delivery_fee' => $blackButcherDeliveryFee,
             'black_butcher_delivery_info' => $blackButcherDeliveryInfo,
+            'has_stallion_delivery' => $hasStallion,
+            'stallion_pickups' => $stallionPickups,
+            'stallion_quotes' => $stallionQuotes,
+            'stallion_delivery_fee' => round($stallionDeliveryFee, 2),
+            'stallion_axis_id' => $stallionAxisId,
+            'stallion_delivery_method' => $stallionMethod,
+            'stallion_ready' => $stallionReady,
+            'legacy_delivery_fee' => round($legacyDeliveryFee, 2),
         ];
     }
 
@@ -148,6 +225,16 @@ class OrderService
         }
 
         $paymentMethod = $data['payment_method'] ?? 'wallet';
+
+        $deliveryType = $data['delivery_type'] ?? 'home_delivery';
+        $isPickupType = in_array($deliveryType, ['pickup', 'community_delivery'], true);
+        if (($checkout['has_stallion_delivery'] ?? false) && ! $isPickupType && ! ($checkout['stallion_ready'] ?? false)) {
+            $message = collect($checkout['stallion_quotes'] ?? [])
+                ->pluck('message')
+                ->filter()
+                ->first() ?? 'Please select a valid delivery area and delivery method for Stallion King delivery.';
+            return ['success' => false, 'message' => $message];
+        }
 
         // Enforce administrator-controlled availability at the service layer
         // as well, so direct service calls / stale sessions cannot bypass the
@@ -180,7 +267,7 @@ class OrderService
         }
 
         try {
-            $order = DB::transaction(function () use ($user, $data, $checkout, $paymentMethod) {
+            $order = DB::transaction(function () use ($user, $data, $checkout, $paymentMethod, $isPickupType) {
                 $order = Order::create([
                     'user_id' => $user->id,
                     'order_number' => Order::generateOrderNumber(),
@@ -211,6 +298,22 @@ class OrderService
                     'black_butcher_delivery_location' => $checkout['black_butcher_delivery_location'] ?? null,
                     'black_butcher_total_weight' => $checkout['black_butcher_total_weight'] ?? 0,
                     'black_butcher_delivery_fee' => $checkout['black_butcher_delivery_fee'] ?? 0,
+                    'stallion_provider' => ($checkout['has_stallion_delivery'] ?? false) && ! $isPickupType ? StallionKingDeliveryService::PROVIDER : null,
+                    'stallion_pickup_location_id' => $checkout['stallion_quotes'][0]['pickup_location']['id'] ?? null,
+                    'stallion_pickup_location_name' => collect($checkout['stallion_quotes'] ?? [])->pluck('pickup_location.name')->filter()->unique()->implode(', ') ?: null,
+                    'stallion_delivery_axis_id' => $checkout['stallion_quotes'][0]['axis']['id'] ?? null,
+                    'stallion_delivery_axis_name' => $checkout['stallion_quotes'][0]['axis']['name'] ?? null,
+                    'stallion_delivery_method' => $checkout['stallion_quotes'][0]['delivery_method'] ?? null,
+                    'stallion_base_fee' => collect($checkout['stallion_quotes'] ?? [])->sum('base_fee') ?: null,
+                    'stallion_surcharge_percent' => $checkout['stallion_quotes'][0]['surcharge_percent'] ?? null,
+                    'stallion_surcharge_amount' => collect($checkout['stallion_quotes'] ?? [])->sum('surcharge_amount') ?: null,
+                    'stallion_total_fee' => ($checkout['stallion_delivery_fee'] ?? 0) > 0 ? $checkout['stallion_delivery_fee'] : null,
+                    'stallion_meta' => ($checkout['has_stallion_delivery'] ?? false) ? [
+                        'quotes' => array_values($checkout['stallion_quotes'] ?? []),
+                        'axis_id' => $checkout['stallion_axis_id'] ?? null,
+                        'delivery_method' => $checkout['stallion_delivery_method'] ?? null,
+                        'legacy_delivery_fee' => $checkout['legacy_delivery_fee'] ?? 0,
+                    ] : null,
                 ]);
 
                 $verifiedSubtotal = 0.0;

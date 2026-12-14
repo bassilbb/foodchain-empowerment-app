@@ -126,6 +126,49 @@
     </div>
 </div>
 
+<!-- Stallion King delivery -->
+<div class="page-card" style="margin-bottom: 2rem;">
+    <div class="page-card-header">
+        <div>
+            <h3 class="page-card-title">Stallion King Delivery</h3>
+            <p class="page-card-subtitle">Assign this vendor's Stallion pickup origin and enable rate-card delivery.</p>
+        </div>
+        @unless($isBlackButcher)
+            <span class="badge {{ $vendor->stallion_enabled ? 'badge-success' : 'badge-warning' }}">{{ $vendor->stallion_enabled ? 'Enabled' : 'Disabled' }}</span>
+        @endunless
+    </div>
+    <div class="page-card-body">
+        @if($isBlackButcher)
+            <p style="color: #475569; margin: 0;">Black Butcher keeps its weight-based delivery (Island / Mainland) and is permanently excluded from Stallion King pricing.</p>
+        @else
+            <form method="POST" action="{{ route('admin.marketplace.vendors.stallion', $vendor) }}" style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end;">
+                @csrf
+                <div style="min-width: 280px;">
+                    <label class="form-label">Stallion pickup origin</label>
+                    <select name="stallion_pickup_location_id" class="form-input">
+                        <option value="">No pickup assigned</option>
+                        @foreach($stallionPickupLocations as $pickup)
+                            <option value="{{ $pickup->id }}" @selected((int) old('stallion_pickup_location_id', $vendor->stallion_pickup_location_id) === $pickup->id)>
+                                {{ $pickup->name }}{{ $pickup->is_active ? '' : ' (inactive)' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div style="padding-bottom: 8px;">
+                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #334155;">
+                        <input type="checkbox" name="stallion_enabled" value="1" @checked($vendor->stallion_enabled)>
+                        Enable Stallion King delivery
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Delivery Settings</button>
+            </form>
+            <p style="font-size: 12px; color: #64748b; margin: 10px 0 0;">
+                Enabling requires a pickup origin. Once enabled, this vendor's eligible products use the Stallion rate card and its method-based surcharge instead of legacy zone delivery.
+            </p>
+        @endif
+    </div>
+</div>
+
 <!-- Products -->
 <div class="page-card">
     <div class="page-card-header">
