@@ -55,7 +55,7 @@
     </div>
 </div>
 
-@php($zoneDeliveryEnabled = $settings['zone_delivery_enabled'] === '1')
+@php $zoneDeliveryEnabled = $settings['zone_delivery_enabled'] === '1'; @endphp
 <!-- Legacy zone delivery switch -->
 <div class="page-card" style="margin-bottom: 2rem; border-left: 4px solid {{ $zoneDeliveryEnabled ? '#059669' : '#94a3b8' }};">
     <div class="page-card-header">
