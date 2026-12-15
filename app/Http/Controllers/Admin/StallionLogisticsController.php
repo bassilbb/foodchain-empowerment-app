@@ -29,7 +29,7 @@ class StallionLogisticsController extends Controller
                 'surcharge_bike_percent' => StallionLogisticsSetting::get('surcharge_bike_percent', '5'),
                 'surcharge_shuttle_percent' => StallionLogisticsSetting::get('surcharge_shuttle_percent', '5'),
                 'surcharge_van_percent' => StallionLogisticsSetting::get('surcharge_van_percent', '3'),
-                'zone_delivery_enabled' => StallionLogisticsSetting::get('zone_delivery_enabled', '0'),
+                'zone_delivery_enabled' => StallionLogisticsSetting::get('zone_delivery_enabled', '1'),
             ],
         ]);
     }
@@ -56,7 +56,7 @@ class StallionLogisticsController extends Controller
      */
     public function toggleZoneDelivery()
     {
-        $enabled = StallionLogisticsSetting::get('zone_delivery_enabled', '0') === '1';
+        $enabled = StallionLogisticsSetting::get('zone_delivery_enabled', '1') === '1';
         StallionLogisticsSetting::set('zone_delivery_enabled', $enabled ? '0' : '1');
 
         return back()->with(

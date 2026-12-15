@@ -533,21 +533,11 @@ class StallionKingDeliveryTest extends TestCase
 
     // ------------------------------------------------- legacy zone toggle
 
-    public function test_legacy_zone_delivery_is_gated_by_admin_toggle(): void
+    public function test_legacy_zone_delivery_defaults_on_but_can_be_disabled_by_admin(): void
     {
         $legacyVendor = $this->makeVendor('legacy-vendor-'.uniqid(), false, null);
         $legacyProduct = $this->makeProduct($legacyVendor, 12000, 1.0);
 
-        $this->addToCart($legacyProduct, 1);
-
-        // Default: zone delivery disabled => no legacy fee is charged.
-        $this->assertSame('0', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
-
-        $disabled = $this->estimate();
-        $disabled->assertOk();
-        $this->assertSame(0, (int) $disabled->json('delivery_fee'));
-
-        // Admin activates the zone fee.
         DeliveryZone::create([
             'name' => 'Lagos Mainland',
             'state' => 'Lagos',
@@ -556,11 +546,23 @@ class StallionKingDeliveryTest extends TestCase
             'estimated_days' => 3,
             'is_active' => true,
         ]);
-        StallionLogisticsSetting::set('zone_delivery_enabled', '1');
+
+        $this->addToCart($legacyProduct, 1);
+
+        // Simulate a pre-existing deployment with no saved setting: default is ON.
+        StallionLogisticsSetting::query()->where('key', 'zone_delivery_enabled')->delete();
+        $this->assertNull(StallionLogisticsSetting::query()->where('key', 'zone_delivery_enabled')->value('value'));
 
         $enabled = $this->estimate();
         $enabled->assertOk();
         $this->assertSame(2500, (int) $enabled->json('delivery_fee'));
+
+        // Admin disables the zone fee explicitly.
+        StallionLogisticsSetting::set('zone_delivery_enabled', '0');
+
+        $disabled = $this->estimate();
+        $disabled->assertOk();
+        $this->assertSame(0, (int) $disabled->json('delivery_fee'));
     }
 
     // ------------------------------------------------- checkout UI
@@ -596,17 +598,20 @@ class StallionKingDeliveryTest extends TestCase
 
     public function test_admin_can_explicitly_toggle_the_legacy_zone_fee(): void
     {
-        $this->assertSame('0', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
+        // Default (no saved row) is ON so legacy vendors keep their zone fee.
+        StallionLogisticsSetting::query()->where('key', 'zone_delivery_enabled')->delete();
+        $this->assertSame('1', StallionLogisticsSetting::get('zone_delivery_enabled', '1'));
+        $this->assertNull(StallionLogisticsSetting::query()->where('key', 'zone_delivery_enabled')->value('value'));
 
         $this->actingAsAdmin()
             ->post(route('admin.marketplace.logistics.zone-delivery.toggle'))
             ->assertRedirect();
-        $this->assertSame('1', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
+        $this->assertSame('0', StallionLogisticsSetting::get('zone_delivery_enabled', '1'));
 
         $this->actingAsAdmin()
             ->post(route('admin.marketplace.logistics.zone-delivery.toggle'))
             ->assertRedirect();
-        $this->assertSame('0', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
+        $this->assertSame('1', StallionLogisticsSetting::get('zone_delivery_enabled', '1'));
     }
 
     public function test_saving_surcharges_does_not_reset_the_zone_fee_switch(): void
@@ -620,6 +625,27 @@ class StallionKingDeliveryTest extends TestCase
                 'surcharge_van_percent' => 3,
             ])
             ->assertRedirect();
+
+        $this->assertSame('1', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
+    }
+
+    public function test_seeder_does_not_overwrite_an_existing_zone_delivery_choice(): void
+    {
+        StallionLogisticsSetting::set('zone_delivery_enabled', '0');
+        StallionLogisticsSetting::set('surcharge_bike_percent', '9');
+
+        $this->seed(StallionKingLogisticsSeeder::class);
+
+        $this->assertSame('0', StallionLogisticsSetting::get('zone_delivery_enabled', '1'));
+        $this->assertSame('9', StallionLogisticsSetting::get('surcharge_bike_percent', '0'));
+    }
+
+    public function test_seeder_initializes_zone_delivery_enabled_when_missing(): void
+    {
+        StallionLogisticsSetting::query()->where('key', 'zone_delivery_enabled')->delete();
+        $this->assertNull(StallionLogisticsSetting::query()->where('key', 'zone_delivery_enabled')->value('value'));
+
+        $this->seed(StallionKingLogisticsSeeder::class);
 
         $this->assertSame('1', StallionLogisticsSetting::get('zone_delivery_enabled', '0'));
     }

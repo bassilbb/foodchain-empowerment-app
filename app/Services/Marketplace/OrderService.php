@@ -158,7 +158,7 @@ class OrderService
         $legacyWeight = $this->cartService->totalWeightInKg($legacyItems);
         $legacySubtotal = $legacyItems->sum(fn ($item) => (float) ($item->product->effective_price ?? $item->product->price ?? 0) * $item->quantity);
 
-        $zoneDeliveryEnabled = (string) \App\Models\Marketplace\StallionLogisticsSetting::get('zone_delivery_enabled', '0') === '1';
+        $zoneDeliveryEnabled = (string) \App\Models\Marketplace\StallionLogisticsSetting::get('zone_delivery_enabled', '1') === '1';
         $delivery = ($legacyItems->isNotEmpty() && $zoneDeliveryEnabled)
             ? $this->deliveryService->calculate([
                 'state' => $deliveryState,

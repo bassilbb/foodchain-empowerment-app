@@ -14,9 +14,11 @@ class StallionKingLogisticsSeeder extends Seeder
 {
     public function run(): void
     {
-        StallionLogisticsSetting::set('surcharge_bike_percent', '5');
-        StallionLogisticsSetting::set('surcharge_shuttle_percent', '5');
-        StallionLogisticsSetting::set('surcharge_van_percent', '3');
+        // Seed defaults without overwriting values an administrator may have set.
+        $this->seedSettingIfMissing('surcharge_bike_percent', '5');
+        $this->seedSettingIfMissing('surcharge_shuttle_percent', '5');
+        $this->seedSettingIfMissing('surcharge_van_percent', '3');
+        $this->seedSettingIfMissing('zone_delivery_enabled', '1');
 
         $axes = [
             ['name' => 'Ikeja', 'neighborhoods' => ['Ikeja', 'Allen Avenue', 'Opebi', 'Alausa', 'Oregun', 'Maryland', 'Ogba']],
@@ -211,5 +213,14 @@ class StallionKingLogisticsSeeder extends Seeder
                 'Ikorodu' => ['bike' => $n, 'shuttle' => 15000, 'van' => 150000],
             ],
         ];
+    }
+
+    private function seedSettingIfMissing(string $key, string $value): void
+    {
+        if (StallionLogisticsSetting::query()->where('key', $key)->exists()) {
+            return;
+        }
+
+        StallionLogisticsSetting::set($key, $value);
     }
 }
