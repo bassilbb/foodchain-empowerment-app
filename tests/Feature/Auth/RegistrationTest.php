@@ -52,7 +52,7 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_users_can_register_and_are_directed_to_login(): void
+    public function test_new_users_can_register_and_are_directed_to_marketplace_storefront(): void
     {
         $tier = $this->createTier('Bronze', 'bronze', 5000, 20000, 1);
 
@@ -70,8 +70,9 @@ class RegistrationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response->assertRedirect(route('login'));
-        $response->assertSessionHas('success', 'Registration Successful! Please log in to your account.');
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('marketplace.home'));
+        $response->assertSessionHas('success', 'Registration Successful! Welcome to the FoodChain Marketplace.');
         $response->assertSessionMissing('pending_registration_user_id');
     }
 
@@ -92,30 +93,27 @@ class RegistrationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $response->assertRedirect(route('login'));
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('marketplace.home'));
         $response->assertSessionMissing('pending_registration_user_id');
     }
 
-    public function test_registration_success_message_is_flashed_for_the_login_page(): void
+    public function test_registration_success_message_is_shown_on_the_marketplace_storefront(): void
     {
         $tier = $this->createTier('Bronze', 'bronze', 5000, 20000, 1);
 
-        $response = $this->post('/register', $this->registerPayload([
-            'email' => 'gold@example.com',
-            'phone' => '+2348000000002',
-            'selected_tier_id' => $tier->id,
-        ]));
+        $this->followingRedirects()
+            ->post('/register', $this->registerPayload([
+                'email' => 'gold@example.com',
+                'phone' => '+2348000000002',
+                'selected_tier_id' => $tier->id,
+            ]))
+            ->assertSee('Registration Successful! Welcome to the FoodChain Marketplace.');
 
         $this->assertDatabaseHas('users', [
             'email' => 'gold@example.com',
             'current_tier_id' => $tier->id,
         ]);
-
-        $response->assertRedirect(route('login'));
-
-        $this->followingRedirects()
-            ->get(route('login'))
-            ->assertSee('Registration Successful!');
     }
 
     public function test_registration_rejects_invalid_data(): void

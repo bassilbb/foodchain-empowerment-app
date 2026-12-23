@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MembershipTier;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
@@ -53,8 +54,15 @@ class RegisterController extends Controller
             'is_active' => true,
         ]);
 
+        // New customers are active immediately; sign them in and take them
+        // straight to the marketplace storefront rather than the member dashboard.
+        $request->session()->regenerate();
+        Auth::login($user);
+        $user->updateLastLogin();
+
         session()->put('marketplace_state', $request->state);
 
-        return redirect()->route('login')->with('success', 'Registration Successful! Please log in to your account.');
+        return redirect()->route('marketplace.home')
+            ->with('success', 'Registration Successful! Welcome to the FoodChain Marketplace.');
     }
 }

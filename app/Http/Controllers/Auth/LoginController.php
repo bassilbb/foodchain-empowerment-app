@@ -38,7 +38,9 @@ class LoginController extends Controller
                 return redirect()->route('vendor.dashboard');
             }
 
-            return redirect()->intended(route('dashboard'));
+            // Customers land on the marketplace storefront; their account
+            // dashboard remains available from the account menu.
+            return redirect()->intended(route('marketplace.home'));
         }
 
         throw ValidationException::withMessages([
