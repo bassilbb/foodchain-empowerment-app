@@ -5,6 +5,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ManualPayment;
 use App\Models\Marketplace\BulkOrder;
 use App\Models\Marketplace\Order;
 use App\Models\Marketplace\OrderItem;
@@ -50,6 +51,8 @@ class DashboardController extends Controller
         $pendingVendors = Vendor::pending()->count();
         $openBulkOrders = BulkOrder::open()->count();
         $pendingPayouts = VendorPayout::whereIn('status', ['requested', 'approved', 'processing'])->count();
+        $pendingManualPayments = ManualPayment::pending()->count();
+        $pendingManualPaymentsAmount = (float) ManualPayment::pending()->sum('amount');
 
         $statusCounts = Order::select('status', DB::raw('count(*) as total'))->groupBy('status')->pluck('total', 'status');
 
@@ -70,6 +73,7 @@ class DashboardController extends Controller
             'totalRevenue', 'orderCount', 'allOrderCount', 'pendingOrders', 'productCount', 'vendorCount',
             'customerCount', 'avgOrderValue', 'serviceChargeRevenue', 'salesData', 'salesChartData', 'topProducts', 'recentOrders',
             'lowStockCount', 'pendingReviews', 'pendingVendors', 'openBulkOrders', 'pendingPayouts',
+            'pendingManualPayments', 'pendingManualPaymentsAmount',
             'statusCounts', 'revenueByStatus', 'recentVendors'
         ));
     }

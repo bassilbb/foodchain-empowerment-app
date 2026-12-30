@@ -685,4 +685,88 @@ class PaymentSettingsAndVerificationTest extends TestCase
             ->assertOk()
             ->assertDontSee('Awaiting your bank transfer payment');
     }
+
+    public function test_admin_dashboard_shows_clickable_pending_payment_verifications_card(): void
+    {
+        $pendingOrder = $this->makeOrder(['total' => 12500]);
+        $this->makeManualPayment($pendingOrder);
+
+        $verifiedOrder = $this->makeOrder(['total' => 7500]);
+        $this->makeManualPayment($verifiedOrder, ['status' => ManualPayment::STATUS_VERIFIED]);
+
+        $this->actingAsAdmin()
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('pendingManualPayments', 1)
+            ->assertViewHas('pendingManualPaymentsAmount', 12500.0)
+            ->assertSee('Pending Payment Verifications')
+            ->assertSee('₦12,500.00 awaiting')
+            ->assertSee('href="'.route('admin.manual-payments.index', ['status' => 'pending']).'"', false);
+    }
+
+    public function test_admin_dashboard_hides_pending_payment_card_without_view_payments_permission(): void
+    {
+        $supportAdmin = AdminUser::create([
+            'name' => 'Support Admin',
+            'email' => 'support-dashboard@example.com',
+            'password' => bcrypt('password'),
+            'role' => 'customer_support',
+            'is_active' => true,
+        ]);
+
+        $this->makeManualPayment($this->makeOrder());
+
+        $this->actingAs($supportAdmin, 'admin')
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Pending Payment Verifications');
+    }
+
+    public function test_admin_dashboard_pending_payment_count_updates_after_approve_and_reject(): void
+    {
+        $approvedOrder = $this->makeOrder(['total' => 10000]);
+        $approvedPayment = $this->makeManualPayment($approvedOrder);
+        $rejectedOrder = $this->makeOrder(['total' => 5000]);
+        $rejectedPayment = $this->makeManualPayment($rejectedOrder);
+
+        $this->actingAsAdmin()
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('pendingManualPayments', 2)
+            ->assertViewHas('pendingManualPaymentsAmount', 15000.0);
+
+        $this->actingAsAdmin()
+            ->post(route('admin.manual-payments.verify', $approvedPayment), [
+                'action' => 'verify',
+                'amount_confirmed' => '1',
+                'confirmed_amount' => 10000,
+            ])
+            ->assertSessionHas('success');
+
+        $this->actingAsAdmin()
+            ->post(route('admin.manual-payments.verify', $rejectedPayment), [
+                'action' => 'reject',
+                'notes' => 'Incorrect transfer reference',
+            ])
+            ->assertSessionHas('success');
+
+        $this->actingAsAdmin()
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertViewHas('pendingManualPayments', 0)
+            ->assertViewHas('pendingManualPaymentsAmount', 0.0)
+            ->assertSee('₦0.00 awaiting');
+    }
+
+    public function test_verification_page_shows_explicit_approve_and_reject_buttons(): void
+    {
+        $manualPayment = $this->makeManualPayment($this->makeOrder());
+
+        $this->actingAsAdmin()
+            ->get(route('admin.manual-payments.show', $manualPayment))
+            ->assertOk()
+            ->assertSee('Approve Payment')
+            ->assertSee('Reject Notification')
+            ->assertSee('name="action" value="reject"', false);
+    }
 }

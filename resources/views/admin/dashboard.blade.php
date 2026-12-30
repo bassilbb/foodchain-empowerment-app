@@ -85,6 +85,23 @@
             <span class="stat-badge warning">{{ number_format($pendingVendors) }} vendors</span>
         </div>
     </div>
+
+    @if ($scAdmin && $scAdmin->hasPermission('view_payments'))
+        <a href="{{ route('admin.manual-payments.index', ['status' => 'pending']) }}"
+           class="stat-card warning"
+           style="display: block; color: inherit; text-decoration: none;"
+           aria-label="Pending Payment Verifications ({{ number_format($pendingManualPayments) }})">
+            <div class="stat-icon amber">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <p class="stat-label">Pending Payment Verifications</p>
+            <p class="stat-value">{{ number_format($pendingManualPayments) }}</p>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="stat-badge warning">{{ format_currency($pendingManualPaymentsAmount) }} awaiting</span>
+                <span class="action-link">Verify →</span>
+            </div>
+        </a>
+    @endif
 </div>
 
 <!-- Charts Row -->

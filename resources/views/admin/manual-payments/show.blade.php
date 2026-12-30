@@ -289,9 +289,14 @@
                         <textarea name="notes" rows="3" style="width: 100%; padding: 0.75rem 1rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 0.875rem;" placeholder="Add notes. A reason is required when rejecting.">{{ old('notes') }}</textarea>
                     </div>
 
-                    <button type="submit" style="width: 100%; padding: 0.75rem 1rem; background: linear-gradient(135deg, #10b981, #059669); color: white; font-weight: 500; border-radius: 12px; border: none; cursor: pointer;">
-                        Submit
-                    </button>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <button type="submit" name="action" value="verify" data-verification-action="verify" style="flex: 1; padding: 0.75rem 1rem; background: linear-gradient(135deg, #10b981, #059669); color: white; font-weight: 600; border-radius: 12px; border: none; cursor: pointer;">
+                            Approve Payment
+                        </button>
+                        <button type="submit" name="action" value="reject" data-verification-action="reject" style="flex: 1; padding: 0.75rem 1rem; background: #fee2e2; color: #b91c1c; font-weight: 600; border-radius: 12px; border: 1px solid #fecaca; cursor: pointer;">
+                            Reject Notification
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -374,6 +379,16 @@
         }
 
         action.addEventListener('change', sync);
+
+        // Keep the Action dropdown in sync when an explicit approve/reject
+        // button is clicked, so the confirmation/reason fields match.
+        document.querySelectorAll('[data-verification-action]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                action.value = button.getAttribute('data-verification-action');
+                sync();
+            });
+        });
+
         sync();
     })();
 </script>
