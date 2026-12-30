@@ -308,21 +308,20 @@
     {{-- Bank transfer modal --}}
     @if (in_array($order->payment_method, ['bank_transfer', 'payment_on_delivery'], true) && $order->payment_status !== 'paid' && $bankTransferEnabled && ! $bankAccounts->isEmpty() && ! ($bankTransferPayment && $bankTransferPayment->isPending()))
         @php $defaultBankAccount = $bankAccounts->firstWhere('is_default', true) ?? $bankAccounts->first(); @endphp
-        <div id="bank-transfer-modal" class="{{ $showBankTransferModal ? '' : 'hidden' }} fixed inset-0 bg-black/50 z-[1000] flex items-center justify-center p-4">
-            <div class="bg-white rounded-2xl p-6 max-w-lg w-full">
-                <h3 class="font-bold text-gray-900 mb-3">{{ $isPaymentOnDelivery ? 'Submit Payment on Delivery Evidence' : 'Confirm Bank Transfer' }}</h3>
-                <p class="text-sm text-gray-600 mb-4">
-                    {{ $isPaymentOnDelivery ? 'After your goods are delivered, transfer' : 'Transfer' }}
+        <div id="bank-transfer-modal" class="{{ $showBankTransferModal ? '' : 'hidden' }} fixed inset-0 bg-black/50 z-[1000] flex items-center justify-center p-3">
+            <div class="bg-white rounded-xl p-4 max-w-md w-full max-h-[88vh] overflow-y-auto shadow-xl">
+                <h3 class="text-sm font-bold text-gray-900 mb-1">{{ $isPaymentOnDelivery ? 'Submit Payment on Delivery Evidence' : 'Confirm Bank Transfer' }}</h3>
+                <p class="text-[11px] leading-snug text-gray-600 mb-3">
+                    {{ $isPaymentOnDelivery ? 'After delivery, transfer' : 'Transfer' }}
                     <strong>₦{{ number_format($order->total, 2) }}</strong> to
-                    <strong>{{ $defaultBankAccount->bank_name }}</strong>
-                    ({{ $defaultBankAccount->account_number }}), then submit your receipt/reference and the details below.
+                    <strong>{{ $defaultBankAccount->bank_name }}</strong> ({{ $defaultBankAccount->account_number }}), then submit your receipt/reference.
                 </p>
                 <form action="{{ route('marketplace.orders.bank-transfer', $order) }}" method="POST" enctype="multipart/form-data" data-bank-transfer-form>
                     @csrf
                     @if ($bankAccounts->count() > 1)
-                        <div class="mb-3">
-                            <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Bank Account</label>
-                            <select name="bank_account_id" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                        <div class="mb-2">
+                            <label class="text-[10px] font-semibold text-gray-500 uppercase block mb-0.5">Bank Account</label>
+                            <select name="bank_account_id" class="w-full text-xs rounded-lg border-gray-300 px-2 py-1.5 focus:border-emerald-500 focus:ring-emerald-500">
                                 @foreach ($bankAccounts as $account)
                                     <option value="{{ $account->id }}" @selected($account->id === $defaultBankAccount->id)>{{ $account->bank_name }} - {{ $account->account_number }}</option>
                                 @endforeach
@@ -331,33 +330,35 @@
                     @else
                         <input type="hidden" name="bank_account_id" value="{{ $defaultBankAccount->id }}">
                     @endif
-                    <div class="mb-3">
-                        <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Sender Name</label>
-                        <input type="text" name="sender_name" value="{{ old('sender_name', auth()->user()->name) }}" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[10px] font-semibold text-gray-500 uppercase block mb-0.5">Sender Name</label>
+                            <input type="text" name="sender_name" value="{{ old('sender_name', auth()->user()->name) }}" class="w-full text-xs rounded-lg border-gray-300 px-2 py-1.5 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-semibold text-gray-500 uppercase block mb-0.5">Sender Account No. (optional)</label>
+                            <input type="text" name="sender_account_number" value="{{ old('sender_account_number') }}" class="w-full text-xs rounded-lg border-gray-300 px-2 py-1.5 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-semibold text-gray-500 uppercase block mb-0.5">Sender Bank (optional)</label>
+                            <input type="text" name="sender_bank_name" value="{{ old('sender_bank_name') }}" class="w-full text-xs rounded-lg border-gray-300 px-2 py-1.5 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-semibold text-gray-500 uppercase block mb-0.5">Transfer Date</label>
+                            <input type="date" name="transfer_date" value="{{ old('transfer_date', now()->toDateString()) }}" class="w-full text-xs rounded-lg border-gray-300 px-2 py-1.5 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="text-[10px] font-semibold text-gray-500 uppercase block mb-0.5">Transfer Reference / Receipt No. (optional)</label>
+                            <input type="text" name="transfer_reference" value="{{ old('transfer_reference') }}" maxlength="100" placeholder="e.g. Bank session ID or receipt number" class="w-full text-xs rounded-lg border-gray-300 px-2 py-1.5 focus:border-emerald-500 focus:ring-emerald-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="text-[10px] font-semibold text-gray-500 uppercase block mb-0.5">Proof of Payment (optional)</label>
+                            <input type="file" name="proof_image" accept="image/*" class="w-full text-[11px] file:mr-2 file:rounded file:border-0 file:bg-emerald-50 file:px-2 file:py-1 file:text-[11px] file:font-medium file:text-emerald-700">
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Sender Account Number (optional)</label>
-                        <input type="text" name="sender_account_number" value="{{ old('sender_account_number') }}" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
-                    </div>
-                    <div class="mb-3">
-                        <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Sender Bank (optional)</label>
-                        <input type="text" name="sender_bank_name" value="{{ old('sender_bank_name') }}" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
-                    </div>
-                    <div class="mb-3">
-                        <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Transfer Reference / Receipt Number (optional)</label>
-                        <input type="text" name="transfer_reference" value="{{ old('transfer_reference') }}" maxlength="100" placeholder="e.g. Bank session ID or transfer receipt number" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
-                    </div>
-                    <div class="mb-3">
-                        <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Transfer Date</label>
-                        <input type="date" name="transfer_date" value="{{ old('transfer_date', now()->toDateString()) }}" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
-                    </div>
-                    <div class="mb-4">
-                        <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Proof of Payment (optional)</label>
-                        <input type="file" name="proof_image" accept="image/*" class="w-full text-sm">
-                    </div>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="document.getElementById('bank-transfer-modal').classList.add('hidden')" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-lg py-2.5 text-sm">Cancel</button>
-                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg py-2.5 text-sm">I have completed the payment</button>
+                    <div class="flex gap-2 mt-3">
+                        <button type="button" onclick="document.getElementById('bank-transfer-modal').classList.add('hidden')" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-lg py-2 text-xs">Cancel</button>
+                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg py-2 text-xs">I have completed the payment</button>
                     </div>
                 </form>
             </div>
