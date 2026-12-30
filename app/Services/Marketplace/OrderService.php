@@ -8,6 +8,7 @@ use App\Models\Marketplace\OrderItem;
 use App\Models\Marketplace\Product;
 use App\Models\User;
 use App\Services\PaymentService;
+use App\Services\Payments\PaymentMethodSettings;
 use App\Services\ServiceCharge\ServiceChargeLedgerService;
 use App\Services\ServiceCharge\ServiceChargeService;
 use Illuminate\Support\Facades\DB;
@@ -239,7 +240,7 @@ class OrderService
         // Enforce administrator-controlled availability at the service layer
         // as well, so direct service calls / stale sessions cannot bypass the
         // checkout validation.
-        if (! app(\App\Services\Payments\PaymentMethodSettings::class)->isAvailable($paymentMethod)) {
+        if (! app(PaymentMethodSettings::class)->isAvailable($paymentMethod)) {
             return [
                 'success' => false,
                 'message' => 'The selected payment method is not available. Please choose another method.',
@@ -546,8 +547,21 @@ class OrderService
                 ];
             }
 
-            if (in_array($paymentMethod, ['flutterwave', 'mono', 'bank_transfer'])) {
+            if (in_array($paymentMethod, ['flutterwave', 'mono', 'bank_transfer', PaymentMethodSettings::PAYMENT_ON_DELIVERY], true)) {
+                // Payment on Delivery stays Pending (never paid) until the
+                // customer transfers on arrival and an admin verifies it.
                 $order->update(['payment_status' => 'pending']);
+
+                if ($paymentMethod === PaymentMethodSettings::PAYMENT_ON_DELIVERY) {
+                    $this->notificationService->orderPlaced($order);
+
+                    return [
+                        'success' => true,
+                        'message' => 'Order placed. Pay by bank transfer when your goods are delivered, then submit your payment evidence for verification.',
+                        'order' => $order,
+                        'redirect' => route('marketplace.orders.show', $order),
+                    ];
+                }
 
                 if ($paymentMethod === 'bank_transfer') {
                     $this->notificationService->orderPlaced($order);

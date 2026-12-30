@@ -176,6 +176,14 @@ class ManualPaymentController extends Controller
                     $this->processVerifiedPayment($locked, $adminId, $notes);
                 } else {
                     $locked->reject($adminId, $notes);
+
+                    // Orders placed as "pending" (bank transfer / payment on
+                    // delivery) should explicitly reflect an unpaid state after
+                    // a rejection, while still allowing fresh evidence.
+                    $order = $locked->marketplaceOrder;
+                    if ($order && $order->payment_status !== 'paid') {
+                        $order->update(['payment_status' => 'unpaid']);
+                    }
                 }
 
                 AuditService::log(

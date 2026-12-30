@@ -67,6 +67,7 @@ class OrderController extends Controller
             'bankTransferPayment' => $bankTransferPayment,
             'latestRejectedPayment' => $latestRejected,
             'bankTransferEnabled' => $this->paymentMethods->isAvailable(PaymentMethodSettings::BANK_TRANSFER),
+            'isPaymentOnDelivery' => $order->payment_method === PaymentMethodSettings::PAYMENT_ON_DELIVERY,
             'showBankTransferModal' => request()->boolean('bank_transfer') || (request()->query('payment') === 'bank_transfer'),
         ]);
     }
@@ -80,12 +81,14 @@ class OrderController extends Controller
                 ->with('info', 'This order has already been paid.');
         }
 
-        if ($order->payment_method !== PaymentMethodSettings::BANK_TRANSFER) {
+        $isPaymentOnDelivery = $order->payment_method === PaymentMethodSettings::PAYMENT_ON_DELIVERY;
+
+        if (! in_array($order->payment_method, [PaymentMethodSettings::BANK_TRANSFER, PaymentMethodSettings::PAYMENT_ON_DELIVERY], true)) {
             return redirect()->route('marketplace.orders.show', $order)
                 ->with('error', 'This order was not placed with bank transfer.');
         }
 
-        if (! $this->paymentMethods->isAvailable(PaymentMethodSettings::BANK_TRANSFER)) {
+        if (! $this->paymentMethods->isAvailable($order->payment_method)) {
             return redirect()->route('marketplace.orders.show', $order)
                 ->with('error', 'Bank transfer is not available right now. Please contact support.');
         }
@@ -95,6 +98,7 @@ class OrderController extends Controller
             'sender_name' => 'nullable|string|max:255',
             'sender_account_number' => 'nullable|string|max:20',
             'sender_bank_name' => 'nullable|string|max:100',
+            'transfer_reference' => 'nullable|string|max:100',
             'transfer_date' => 'nullable|date|before_or_equal:today',
             'proof_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
@@ -138,6 +142,7 @@ class OrderController extends Controller
                     'sender_name' => $validated['sender_name'] ?? (auth()->user()->name ?? 'Customer'),
                     'sender_account_number' => $validated['sender_account_number'] ?? null,
                     'sender_bank_name' => $validated['sender_bank_name'] ?? null,
+                    'transfer_reference' => $validated['transfer_reference'] ?? null,
                     'transfer_date' => $validated['transfer_date'] ?? now(),
                     'proof_image_path' => $proofPath,
                     'status' => ManualPayment::STATUS_PENDING,

@@ -41,6 +41,13 @@ class CheckoutController extends Controller
         // they need) are offered. Nothing is hard-coded here.
         $paymentMethods = $this->paymentMethods->enabledLabels();
         $defaultPaymentMethod = array_key_first($paymentMethods);
+        $paymentDescriptions = [];
+        foreach (array_keys($paymentMethods) as $methodKey) {
+            $description = $this->paymentMethods->checkoutDescription($methodKey);
+            if ($description !== null) {
+                $paymentDescriptions[$methodKey] = $description;
+            }
+        }
 
         $stallionAxes = $this->stallionDelivery->axes();
         $stallionPickupLocations = $this->stallionDelivery->pickupLocations();
@@ -60,6 +67,7 @@ class CheckoutController extends Controller
                 'community_delivery' => 'Community Delivery',
             ],
             'paymentMethods' => $paymentMethods,
+            'paymentDescriptions' => $paymentDescriptions,
             'defaultPaymentMethod' => $defaultPaymentMethod,
             'bankTransferDetails' => $this->paymentMethods->bankTransferDetails(),
             'bankTransferEnabled' => $this->paymentMethods->isAvailable(PaymentMethodSettings::BANK_TRANSFER),

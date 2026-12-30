@@ -109,13 +109,19 @@
                 </div>
             </div>
 
-            {{-- Bank transfer payment --}}
-            @if ($order->payment_method === 'bank_transfer' && $order->payment_status !== 'paid')
+            {{-- Bank transfer payment (pre-delivery or Payment on Delivery) --}}
+            @if (in_array($order->payment_method, ['bank_transfer', 'payment_on_delivery'], true) && $order->payment_status !== 'paid')
                 @php
                     $defaultBankAccount = $bankAccounts->firstWhere('is_default', true) ?? $bankAccounts->first();
                 @endphp
                 <div class="bg-white rounded-2xl shadow-sm p-6">
-                    <h3 class="font-bold text-gray-900 mb-4">Bank Transfer Payment</h3>
+                    <h3 class="font-bold text-gray-900 mb-4">{{ $isPaymentOnDelivery ? 'Payment on Delivery — Bank Transfer' : 'Bank Transfer Payment' }}</h3>
+
+                    @if ($isPaymentOnDelivery)
+                        <p class="text-sm text-gray-600 mb-4">
+                            Pay for your order by bank transfer when your goods are delivered. After delivery, transfer the exact amount below to the Food Chain account and submit your receipt/reference for verification. Your order remains Pending until our administration team confirms the payment.
+                        </p>
+                    @endif
 
                     @if (session('payment_notification_reference'))
                         <div class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
@@ -146,12 +152,15 @@
                             @endif
                         </div>
 
-                        <p class="mt-3 text-xs text-gray-500">Transfer the exact amount above. Your order is only confirmed after our administration team verifies the payment.</p>
+                        <p class="mt-3 text-xs text-gray-500">{{ $isPaymentOnDelivery ? 'Transfer the exact amount above when your goods arrive, then provide your payment evidence. Your order is only confirmed after our administration team verifies the payment.' : 'Transfer the exact amount above. Your order is only confirmed after our administration team verifies the payment.' }}</p>
 
                         @if ($bankTransferPayment && $bankTransferPayment->isPending())
                             <div class="mt-4 rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
                                 <p class="font-semibold">Payment notification submitted</p>
                                 <p class="mt-1">Your transfer notification (ref: <span class="font-mono font-bold">{{ $bankTransferPayment->reference }}</span>) is awaiting payment verification by our administration team.</p>
+                                @if ($bankTransferPayment->transfer_reference)
+                                    <p class="mt-1">Your transfer reference: <span class="font-mono font-bold">{{ $bankTransferPayment->transfer_reference }}</span></p>
+                                @endif
                                 <p class="mt-1 text-xs font-bold text-amber-700">Status: Pending Admin Confirmation</p>
                             </div>
                         @else
@@ -163,17 +172,23 @@
                                 </div>
                             @endif
 
-                            <form action="{{ route('marketplace.orders.bank-transfer', $order) }}" method="POST" data-bank-transfer-form class="mt-4">
-                                @csrf
-                                <input type="hidden" name="bank_account_id" value="{{ $defaultBankAccount->id }}">
-                                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-lg py-3 text-sm transition-colors">
-                                    I Have Made Payment
+                            @if ($isPaymentOnDelivery)
+                                <button type="button" onclick="document.getElementById('bank-transfer-modal').classList.remove('hidden')" class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 font-bold rounded-lg py-3 text-sm text-white transition-colors">
+                                    Submit Transfer Evidence
                                 </button>
-                            </form>
+                            @else
+                                <form action="{{ route('marketplace.orders.bank-transfer', $order) }}" method="POST" data-bank-transfer-form class="mt-4">
+                                    @csrf
+                                    <input type="hidden" name="bank_account_id" value="{{ $defaultBankAccount->id }}">
+                                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-lg py-3 text-sm transition-colors">
+                                        I Have Made Payment
+                                    </button>
+                                </form>
 
-                            <button type="button" onclick="document.getElementById('bank-transfer-modal').classList.remove('hidden')" class="w-full mt-2 bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-semibold rounded-lg py-2.5 text-sm transition-colors">
-                                Add transfer details (optional)
-                            </button>
+                                <button type="button" onclick="document.getElementById('bank-transfer-modal').classList.remove('hidden')" class="w-full mt-2 bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 font-semibold rounded-lg py-2.5 text-sm transition-colors">
+                                    Add transfer details (optional)
+                                </button>
+                            @endif
                         @endif
                     @endif
                 </div>
@@ -291,15 +306,16 @@
     </div>
 
     {{-- Bank transfer modal --}}
-    @if ($order->payment_method === 'bank_transfer' && $order->payment_status !== 'paid' && $bankTransferEnabled && ! $bankAccounts->isEmpty() && ! ($bankTransferPayment && $bankTransferPayment->isPending()))
+    @if (in_array($order->payment_method, ['bank_transfer', 'payment_on_delivery'], true) && $order->payment_status !== 'paid' && $bankTransferEnabled && ! $bankAccounts->isEmpty() && ! ($bankTransferPayment && $bankTransferPayment->isPending()))
         @php $defaultBankAccount = $bankAccounts->firstWhere('is_default', true) ?? $bankAccounts->first(); @endphp
         <div id="bank-transfer-modal" class="{{ $showBankTransferModal ? '' : 'hidden' }} fixed inset-0 bg-black/50 z-[1000] flex items-center justify-center p-4">
             <div class="bg-white rounded-2xl p-6 max-w-lg w-full">
-                <h3 class="font-bold text-gray-900 mb-3">Confirm Bank Transfer</h3>
+                <h3 class="font-bold text-gray-900 mb-3">{{ $isPaymentOnDelivery ? 'Submit Payment on Delivery Evidence' : 'Confirm Bank Transfer' }}</h3>
                 <p class="text-sm text-gray-600 mb-4">
-                    Transfer <strong>₦{{ number_format($order->total, 2) }}</strong> to
+                    {{ $isPaymentOnDelivery ? 'After your goods are delivered, transfer' : 'Transfer' }}
+                    <strong>₦{{ number_format($order->total, 2) }}</strong> to
                     <strong>{{ $defaultBankAccount->bank_name }}</strong>
-                    ({{ $defaultBankAccount->account_number }}), then submit the details below.
+                    ({{ $defaultBankAccount->account_number }}), then submit your receipt/reference and the details below.
                 </p>
                 <form action="{{ route('marketplace.orders.bank-transfer', $order) }}" method="POST" enctype="multipart/form-data" data-bank-transfer-form>
                     @csrf
@@ -326,6 +342,10 @@
                     <div class="mb-3">
                         <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Sender Bank (optional)</label>
                         <input type="text" name="sender_bank_name" value="{{ old('sender_bank_name') }}" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Transfer Reference / Receipt Number (optional)</label>
+                        <input type="text" name="transfer_reference" value="{{ old('transfer_reference') }}" maxlength="100" placeholder="e.g. Bank session ID or transfer receipt number" class="w-full text-sm rounded-lg border-gray-300 focus:border-emerald-500 focus:ring-emerald-500">
                     </div>
                     <div class="mb-3">
                         <label class="text-xs font-semibold text-gray-500 uppercase block mb-1">Transfer Date</label>

@@ -75,6 +75,7 @@ class Order extends Model
         'flutterwave' => 'Flutterwave',
         'mono' => 'Mono (Bank Account)',
         'bank_transfer' => 'Bank Transfer',
+        'payment_on_delivery' => 'Payment on Delivery',
         'wallet_cash' => 'Wallet + Cash',
         'wallet_paystack' => 'Wallet + Card',
     ];

@@ -21,6 +21,8 @@ class PaymentMethodSettings
 
     public const BANK_TRANSFER = 'bank_transfer';
 
+    public const PAYMENT_ON_DELIVERY = 'payment_on_delivery';
+
     /**
      * Friendly descriptions shown on the admin Payment Settings screen.
      *
@@ -28,6 +30,7 @@ class PaymentMethodSettings
      */
     private const DESCRIPTIONS = [
         'bank_transfer' => 'Customer transfers the exact order amount to the configured company bank account.',
+        'payment_on_delivery' => 'Customer pays by bank transfer when the goods are delivered, then submits proof for admin verification.',
         'wallet' => 'Customer pays the full order total from their FoodChain wallet balance.',
         'wallet_cash' => 'Customer pays part of the order from their wallet and the balance on delivery.',
         'wallet_paystack' => 'Customer pays part of the order from their wallet and the balance by card.',
@@ -38,13 +41,24 @@ class PaymentMethodSettings
     ];
 
     /**
-     * Methods that ship enabled. Bank Transfer is the only default because the
-     * marketplace must not expose unconfigured gateways to customers.
+     * Customer-facing descriptions shown beside the radio buttons at checkout.
+     *
+     * @var array<string, string>
+     */
+    private const CHECKOUT_DESCRIPTIONS = [
+        self::PAYMENT_ON_DELIVERY => 'Payment on Delivery (New option): Pay for your order by bank transfer when your goods are delivered. Bank details and payment instructions will be provided for completing the transfer.',
+        self::BANK_TRANSFER => 'Bank Transfer: Transfer payment before delivery and submit your payment evidence for verification.',
+    ];
+
+    /**
+     * Methods that ship enabled. Only options that need no external gateway
+     * configuration are on by default.
      *
      * @var array<string, bool>
      */
     private const DEFAULTS = [
         self::BANK_TRANSFER => true,
+        self::PAYMENT_ON_DELIVERY => true,
     ];
 
     /**
@@ -53,6 +67,11 @@ class PaymentMethodSettings
     public function labels(): array
     {
         return Order::PAYMENT_METHODS;
+    }
+
+    public function checkoutDescription(string $method): ?string
+    {
+        return self::CHECKOUT_DESCRIPTIONS[$method] ?? null;
     }
 
     /**
@@ -84,7 +103,7 @@ class PaymentMethodSettings
 
     /**
      * A method is available when an administrator enabled it AND it has
-     * everything it needs to work (bank transfer needs an active account).
+     * everything it needs to work (both bank options need an active account).
      */
     public function isAvailable(string $method): bool
     {
@@ -92,7 +111,7 @@ class PaymentMethodSettings
             return false;
         }
 
-        if ($method === self::BANK_TRANSFER) {
+        if (in_array($method, [self::BANK_TRANSFER, self::PAYMENT_ON_DELIVERY], true)) {
             return $this->bankTransferDetails() !== null;
         }
 

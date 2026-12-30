@@ -28,6 +28,7 @@ class ManualPayment extends Model
         'sender_name',
         'sender_account_number',
         'sender_bank_name',
+        'transfer_reference',
         'transfer_date',
         'proof_image_path',
         'status',

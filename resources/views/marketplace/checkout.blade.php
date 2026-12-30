@@ -167,7 +167,7 @@
 
                 {{-- Payment --}}
                 <div class="bg-white rounded-2xl shadow-[0_18px_45px_rgba(15,23,42,0.06)] border border-gray-100 p-6">
-                    <h3 class="font-bold text-gray-900 mb-4">2. Payment Method</h3>
+                    <h3 class="font-bold text-gray-900 mb-4">2. Choose payment method</h3>
 
                     @if (empty($paymentMethods))
                         <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
@@ -176,9 +176,14 @@
                     @else
                         <div class="space-y-3">
                             @foreach ($paymentMethods as $key => $label)
-                                <label class="flex items-center gap-3 p-3 border-2 rounded-xl cursor-pointer transition-colors payment-option {{ old('payment_method', $defaultPaymentMethod) === $key ? 'border-emerald-600 bg-emerald-50' : 'border-gray-200 hover:border-emerald-300' }}" data-method="{{ $key }}">
-                                    <input type="radio" name="payment_method" value="{{ $key }}" @checked(old('payment_method', $defaultPaymentMethod) === $key) class="text-emerald-600 focus:ring-emerald-500" onchange="onPaymentChange(this.value)">
-                                    <span class="text-sm font-semibold text-gray-800">{{ $label }}</span>
+                                <label class="flex items-start gap-3 p-3 border-2 rounded-xl cursor-pointer transition-colors payment-option {{ old('payment_method', $defaultPaymentMethod) === $key ? 'border-emerald-600 bg-emerald-50' : 'border-gray-200 hover:border-emerald-300' }}" data-method="{{ $key }}">
+                                    <input type="radio" name="payment_method" value="{{ $key }}" @checked(old('payment_method', $defaultPaymentMethod) === $key) class="mt-0.5 text-emerald-600 focus:ring-emerald-500" onchange="onPaymentChange(this.value)">
+                                    <span class="flex-1">
+                                        <span class="block text-sm font-semibold text-gray-800">{{ $label }}</span>
+                                        @if (! empty($paymentDescriptions[$key]))
+                                            <span class="block mt-1 text-xs text-gray-600 font-normal leading-relaxed">{{ $paymentDescriptions[$key] }}</span>
+                                        @endif
+                                    </span>
                                     @if ($key === 'wallet')
                                         <span class="ml-auto text-xs text-emerald-700 font-semibold">Balance: ₦{{ number_format($data['wallet_balance'], 2) }}</span>
                                     @endif
@@ -187,9 +192,9 @@
                         </div>
 
                         {{-- Bank transfer details come from the admin configuration, never hard-coded. --}}
-                        <div id="bank-transfer-details" class="{{ old('payment_method', $defaultPaymentMethod) === 'bank_transfer' ? '' : 'hidden' }} mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+                        <div id="bank-transfer-details" class="{{ in_array(old('payment_method', $defaultPaymentMethod), ['bank_transfer', 'payment_on_delivery'], true) ? '' : 'hidden' }} mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
                             @if ($bankTransferEnabled && $bankTransferDetails)
-                                <p class="text-sm font-bold text-emerald-900">Transfer the exact order amount to:</p>
+                                <p id="bank-transfer-heading" class="text-sm font-bold text-emerald-900">{{ old('payment_method', $defaultPaymentMethod) === 'payment_on_delivery' ? 'Pay by bank transfer when your goods are delivered. Transfer the exact order amount to:' : 'Transfer the exact order amount to:' }}</p>
                                 <div class="mt-3 space-y-1.5 text-sm text-gray-700">
                                     <p><span class="font-semibold text-gray-900">Bank:</span> {{ $bankTransferDetails['bank_name'] }}</p>
                                     <p><span class="font-semibold text-gray-900">Account Name:</span> {{ $bankTransferDetails['account_name'] }}</p>
@@ -201,8 +206,8 @@
                                     <p><span class="font-semibold text-gray-900">Amount to Transfer:</span> <span class="font-bold text-emerald-700">₦{{ number_format($data['total'], 2) }}</span></p>
                                     <p><span class="font-semibold text-gray-900">Order Reference:</span> <span class="font-mono">Your order number (shown after you place the order)</span></p>
                                 </div>
-                                <p class="mt-3 text-xs text-emerald-800">
-                                    Please transfer the exact amount. Your order is only confirmed after our administration team verifies the payment.
+                                <p id="bank-transfer-note" class="mt-3 text-xs text-emerald-800">
+                                    {{ old('payment_method', $defaultPaymentMethod) === 'payment_on_delivery' ? 'Your order stays Pending until you complete the bank transfer on arrival, submit your receipt/reference, and our administration team verifies the payment.' : 'Please transfer the exact amount. Your order is only confirmed after our administration team verifies the payment.' }}
                                 </p>
                                 @if (! empty($bankTransferDetails['instructions']))
                                     <p class="mt-2 text-xs text-gray-600">{{ $bankTransferDetails['instructions'] }}</p>
@@ -297,8 +302,21 @@
                 wrap.classList.toggle('hidden', !['wallet_cash', 'wallet_paystack'].includes(method));
             }
             const bankPanel = document.getElementById('bank-transfer-details');
+            const bankHeading = document.getElementById('bank-transfer-heading');
+            const bankNote = document.getElementById('bank-transfer-note');
+            const isBankPayment = ['bank_transfer', 'payment_on_delivery'].includes(method);
             if (bankPanel) {
-                bankPanel.classList.toggle('hidden', method !== 'bank_transfer');
+                bankPanel.classList.toggle('hidden', !isBankPayment);
+            }
+            if (bankHeading) {
+                bankHeading.textContent = method === 'payment_on_delivery'
+                    ? 'Pay by bank transfer when your goods are delivered. Transfer the exact order amount to:'
+                    : 'Transfer the exact order amount to:';
+            }
+            if (bankNote) {
+                bankNote.textContent = method === 'payment_on_delivery'
+                    ? 'Your order stays Pending until you complete the bank transfer on arrival, submit your receipt/reference, and our administration team verifies the payment.'
+                    : 'Please transfer the exact amount. Your order is only confirmed after our administration team verifies the payment.';
             }
         }
 

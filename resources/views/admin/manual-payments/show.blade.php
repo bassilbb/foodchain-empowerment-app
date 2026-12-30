@@ -83,10 +83,16 @@
                     </div>
                 </div>
 
-                @if($manualPayment->sender_name || $manualPayment->sender_account_number || $manualPayment->sender_bank_name)
+                @if($manualPayment->sender_name || $manualPayment->sender_account_number || $manualPayment->sender_bank_name || $manualPayment->transfer_reference)
                 <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9;">
                     <h4 style="font-weight: 600; color: #1e293b; margin-bottom: 1rem;">Sender Details</h4>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                        @if($manualPayment->transfer_reference)
+                        <div>
+                            <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 0.25rem;">Transfer Reference / Receipt</p>
+                            <p style="font-weight: 500; color: #1e293b;">{{ $manualPayment->transfer_reference }}</p>
+                        </div>
+                        @endif
                         @if($manualPayment->sender_name)
                         <div>
                             <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 0.25rem;">Sender Name</p>

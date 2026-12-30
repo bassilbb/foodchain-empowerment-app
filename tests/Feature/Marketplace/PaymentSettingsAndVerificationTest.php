@@ -502,4 +502,125 @@ class PaymentSettingsAndVerificationTest extends TestCase
             ->assertSee('I Have Made Payment')
             ->assertSee('payment-spinner-overlay');
     }
+
+    // --------------------------------------------- payment on delivery
+
+    public function test_checkout_offers_payment_on_delivery_with_the_expected_wording(): void
+    {
+        $this->methods->setEnabled(PaymentMethodSettings::PAYMENT_ON_DELIVERY, true);
+        $this->seedCart();
+
+        $response = $this->actingAs($this->customer)
+            ->withSession(['marketplace_state' => 'Lagos'])
+            ->get(route('marketplace.checkout.index'))
+            ->assertOk();
+
+        $response->assertViewHas('paymentMethods', function (array $methods) {
+            return array_key_exists(PaymentMethodSettings::PAYMENT_ON_DELIVERY, $methods);
+        });
+
+        $response->assertSee('Choose payment method')
+            ->assertSee('value="payment_on_delivery"', false)
+            ->assertSee('Payment on Delivery (New option): Pay for your order by bank transfer when your goods are delivered. Bank details and payment instructions will be provided for completing the transfer.')
+            ->assertSee('Bank Transfer: Transfer payment before delivery and submit your payment evidence for verification.')
+            ->assertSee('1234567890');
+    }
+
+    public function test_payment_on_delivery_requires_an_active_bank_account(): void
+    {
+        BankAccount::query()->update(['is_active' => false]);
+
+        $this->assertFalse($this->methods->isAvailable(PaymentMethodSettings::PAYMENT_ON_DELIVERY));
+    }
+
+    public function test_payment_on_delivery_order_is_pending_and_paid_only_after_admin_verification(): void
+    {
+        $this->methods->setEnabled(PaymentMethodSettings::PAYMENT_ON_DELIVERY, true);
+        $this->seedCart();
+
+        $this->actingAs($this->customer)
+            ->withSession(['marketplace_state' => 'Lagos'])
+            ->post(route('marketplace.checkout.store'), [
+                'payment_method' => PaymentMethodSettings::PAYMENT_ON_DELIVERY,
+                'delivery_type' => 'home_delivery',
+                'delivery_state' => 'Lagos',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $order = Order::firstOrFail();
+        $this->assertSame(PaymentMethodSettings::PAYMENT_ON_DELIVERY, $order->payment_method);
+        $this->assertSame('pending', $order->status);
+        $this->assertSame('pending', $order->payment_status);
+        $this->assertNull($order->paid_at);
+        $this->assertSame(0, ManualPayment::count());
+        $this->assertSame(0, Payment::count());
+
+        // On delivery the customer sees the Food Chain bank details and can
+        // submit their transfer reference / receipt for verification.
+        $this->actingAs($this->customer)
+            ->get(route('marketplace.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Payment on Delivery — Bank Transfer')
+            ->assertSee('1234567890')
+            ->assertSee('Submit Transfer Evidence');
+
+        $this->actingAs($this->customer)
+            ->post(route('marketplace.orders.bank-transfer', $order), [
+                'sender_name' => 'Test Customer',
+                'transfer_reference' => 'SESSION-98765',
+            ])
+            ->assertRedirect(route('marketplace.orders.show', $order))
+            ->assertSessionHas('payment_notification_reference');
+
+        $manualPayment = ManualPayment::firstOrFail();
+        $this->assertSame(ManualPayment::STATUS_PENDING, $manualPayment->status);
+        $this->assertSame('SESSION-98765', $manualPayment->transfer_reference);
+        $this->assertSame('pending', $order->fresh()->payment_status);
+        $this->assertSame(0, Payment::count());
+
+        $this->actingAsAdmin()
+            ->post(route('admin.manual-payments.verify', $manualPayment), [
+                'action' => 'verify',
+                'amount_confirmed' => '1',
+                'confirmed_amount' => $order->total,
+            ])
+            ->assertSessionHas('success');
+
+        $order->refresh();
+        $this->assertSame('paid', $order->payment_status);
+        $this->assertSame('confirmed', $order->status);
+        $this->assertNotNull($order->paid_at);
+        $this->assertSame(ManualPayment::STATUS_VERIFIED, $manualPayment->fresh()->status);
+        $this->assertSame(1, Payment::where('manual_payment_id', $manualPayment->id)->count());
+    }
+
+    public function test_payment_on_delivery_rejection_keeps_the_order_unpaid(): void
+    {
+        $this->methods->setEnabled(PaymentMethodSettings::PAYMENT_ON_DELIVERY, true);
+        $order = $this->makeOrder([
+            'payment_method' => PaymentMethodSettings::PAYMENT_ON_DELIVERY,
+            'payment_status' => 'pending',
+        ]);
+        $manualPayment = $this->makeManualPayment($order, ['transfer_reference' => 'REF-123']);
+
+        $this->actingAsAdmin()
+            ->post(route('admin.manual-payments.verify', $manualPayment), [
+                'action' => 'reject',
+                'notes' => 'Transfer not found.',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame('unpaid', $order->fresh()->payment_status);
+        $this->assertSame(0, Payment::count());
+
+        // A fresh evidence submission is allowed after rejection.
+        $this->actingAs($this->customer)
+            ->post(route('marketplace.orders.bank-transfer', $order), [
+                'transfer_reference' => 'REF-456',
+            ])
+            ->assertSessionHas('payment_notification_reference');
+
+        $this->assertSame(1, ManualPayment::where('marketplace_order_id', $order->id)
+            ->where('status', ManualPayment::STATUS_PENDING)->count());
+    }
 }
