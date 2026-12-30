@@ -11,6 +11,7 @@
             <h1 class="text-2xl font-extrabold text-gray-900 mt-1">Order #{{ $order->order_number }}</h1>
         </div>
         <div class="flex gap-2">
+            <a href="{{ route('marketplace.shop') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg px-4 py-2 transition-colors">Continue Shopping</a>
             <a href="{{ route('marketplace.orders.invoice', $order) }}" class="bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold rounded-lg px-4 py-2 border transition-colors">Download Invoice</a>
             @if ($order->isCancellable())
                 <button onclick="document.getElementById('cancel-modal').classList.remove('hidden')" class="bg-red-50 hover:bg-red-100 text-red-600 text-sm font-semibold rounded-lg px-4 py-2 transition-colors">Cancel Order</button>
@@ -119,7 +120,7 @@
 
                     @if ($isPaymentOnDelivery)
                         <p class="text-sm text-gray-600 mb-4">
-                            Pay for your order by bank transfer when your goods are delivered. After delivery, transfer the exact amount below to the Food Chain account and submit your receipt/reference for verification. Your order remains Pending until our administration team confirms the payment.
+                            Pay for your order by bank transfer when your goods are delivered. After delivery, transfer the exact amount below to the Food Chain account and submit your receipt/reference for verification. Your order remains saved and Pending until our administration team confirms the payment — you can return to it any time from your dashboard.
                         </p>
                     @endif
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Marketplace\Order;
 use App\Models\Marketplace\SavedProduct;
 use App\Models\Notification;
+use App\Services\Payments\PaymentMethodSettings;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -66,10 +67,30 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // Orders saved for later bank-transfer payment (including Payment on
+        // Delivery). Customers can keep shopping and settle them from the
+        // dashboard at any time until an admin verifies the transfer.
+        $pendingPaymentOrders = Order::query()
+            ->where('user_id', $user->id)
+            ->whereIn('payment_method', [PaymentMethodSettings::PAYMENT_ON_DELIVERY, PaymentMethodSettings::BANK_TRANSFER])
+            ->where('payment_status', '!=', 'paid')
+            ->whereNotIn('status', Order::VOID_STATUSES)
+            ->latest()
+            ->limit(5)
+            ->get(['id', 'order_number', 'total', 'payment_method', 'payment_status', 'status', 'created_at']);
+
         // Data shared with the sidebar badges.
         $wishlistCount = $stats['wishlist'];
         $unreadNotifications = $stats['unread_notifications'];
 
-        return view('account.dashboard', compact('stats', 'recentOrders', 'user', 'wishlistCount', 'unreadNotifications', 'vendor'));
+        return view('account.dashboard', compact(
+            'stats',
+            'recentOrders',
+            'pendingPaymentOrders',
+            'user',
+            'wishlistCount',
+            'unreadNotifications',
+            'vendor'
+        ));
     }
 }

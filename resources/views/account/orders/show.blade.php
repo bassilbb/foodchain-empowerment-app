@@ -16,6 +16,14 @@
     </a>
 
     <div class="flex flex-wrap items-center gap-2">
+        @if (in_array($order->payment_method, ['bank_transfer', 'payment_on_delivery'], true)
+            && $order->payment_status !== 'paid'
+            && ! in_array($order->status, ['cancelled', 'refunded'], true))
+        <a href="{{ route('marketplace.orders.show', $order).'?bank_transfer=1' }}" class="fc-btn-primary text-xs">
+            Complete Payment
+        </a>
+        @endif
+
         <a href="{{ route('account.orders.invoice', $order) }}" target="_blank" class="fc-btn-ghost text-xs">
             Print Invoice
         </a>

@@ -6,6 +6,53 @@
 
 @section('content')
 
+{{-- Instant storefront access --}}
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-600 to-teal-600 p-4 text-white shadow-sm">
+    <div class="min-w-0">
+        <p class="text-sm font-extrabold">Continue shopping on FoodChain</p>
+        <p class="text-xs text-emerald-50">Browse products and place another order at any time.</p>
+    </div>
+    <a href="{{ route('marketplace.shop') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-emerald-700 shadow-sm transition hover:bg-emerald-50">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        Continue Shopping
+    </a>
+</div>
+
+{{-- Saved orders awaiting bank transfer / Payment on Delivery --}}
+@if ($pendingPaymentOrders->isNotEmpty())
+<div class="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+    <div class="flex items-start gap-3">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </span>
+        <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold text-amber-900">Awaiting your bank transfer payment</p>
+            <p class="text-xs text-amber-800">
+                Your orders are saved. Pay by bank transfer when ready (including Payment on Delivery), then submit your receipt/reference for verification. You can continue shopping in the meantime.
+            </p>
+        </div>
+    </div>
+    <div class="mt-3 space-y-2">
+        @foreach ($pendingPaymentOrders as $pendingOrder)
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/80 bg-white/80 px-3 py-2">
+            <div class="text-xs">
+                <span class="font-bold text-slate-800">{{ $pendingOrder->order_number }}</span>
+                <span class="mx-1.5 text-slate-300">·</span>
+                <span class="text-slate-600">{{ \App\Models\Marketplace\Order::PAYMENT_METHODS[$pendingOrder->payment_method] ?? $pendingOrder->payment_method }}</span>
+                <span class="mx-1.5 text-slate-300">·</span>
+                <span class="font-extrabold text-emerald-700">{{ format_currency($pendingOrder->total) }}</span>
+            </div>
+            <a href="{{ route('marketplace.orders.show', $pendingOrder).'?bank_transfer=1' }}" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700">Complete Payment</a>
+        </div>
+        @endforeach
+    </div>
+</div>
+@endif
+
 {{-- Vendor application banner --}}
 @php
     $vendorRecord = $vendor ?? auth()->user()->marketplaceVendor;
@@ -118,6 +165,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-50">
                     @foreach ($recentOrders as $order)
+                    @php $needsBankPayment = in_array($order->payment_method, ['bank_transfer', 'payment_on_delivery'], true) && $order->payment_status !== 'paid' && ! in_array($order->status, ['cancelled', 'refunded'], true); @endphp
                     <tr class="transition hover:bg-slate-50/70">
                         <td class="px-5 py-4">
                             <span class="font-bold text-slate-800">{{ $order->order_number }}</span>
@@ -130,11 +178,16 @@
                         <td class="px-5 py-4"><x-marketplace.status-badge :status="$order->payment_status" type="payment" /></td>
                         <td class="px-5 py-4"><x-marketplace.status-badge :status="$order->status" type="order" /></td>
                         <td class="px-5 py-4 text-right">
-                            @if (\Illuminate\Support\Facades\Route::has('account.orders.show'))
-                                <a href="{{ route('account.orders.show', $order) }}" class="fc-btn-ghost text-xs">View Order</a>
-                            @else
-                                <span class="text-xs text-slate-400">—</span>
-                            @endif
+                            <div class="flex flex-wrap items-center justify-end gap-2">
+                                @if ($needsBankPayment)
+                                    <a href="{{ route('marketplace.orders.show', $order).'?bank_transfer=1' }}" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700">Complete Payment</a>
+                                @endif
+                                @if (\Illuminate\Support\Facades\Route::has('account.orders.show'))
+                                    <a href="{{ route('account.orders.show', $order) }}" class="fc-btn-ghost text-xs">View Order</a>
+                                @else
+                                    <span class="text-xs text-slate-400">—</span>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @endforeach
@@ -145,6 +198,7 @@
         {{-- Mobile cards --}}
         <div class="divide-y divide-slate-100 md:hidden">
             @foreach ($recentOrders as $order)
+            @php $needsBankPayment = in_array($order->payment_method, ['bank_transfer', 'payment_on_delivery'], true) && $order->payment_status !== 'paid' && ! in_array($order->status, ['cancelled', 'refunded'], true); @endphp
             <div class="p-4">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
@@ -159,9 +213,14 @@
                     <x-marketplace.status-badge :status="$order->status" type="order" />
                 </div>
 
-                @if (\Illuminate\Support\Facades\Route::has('account.orders.show'))
-                    <a href="{{ route('account.orders.show', $order) }}" class="fc-btn-ghost mt-3 w-full justify-center text-xs">View Order</a>
-                @endif
+                <div class="mt-3 flex flex-col gap-2">
+                    @if ($needsBankPayment)
+                        <a href="{{ route('marketplace.orders.show', $order).'?bank_transfer=1' }}" class="w-full rounded-lg bg-emerald-600 px-3 py-2 text-center text-xs font-bold text-white hover:bg-emerald-700">Complete Payment</a>
+                    @endif
+                    @if (\Illuminate\Support\Facades\Route::has('account.orders.show'))
+                        <a href="{{ route('account.orders.show', $order) }}" class="fc-btn-ghost w-full justify-center text-xs">View Order</a>
+                    @endif
+                </div>
             </div>
             @endforeach
         </div>

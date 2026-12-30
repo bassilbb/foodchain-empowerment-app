@@ -623,4 +623,66 @@ class PaymentSettingsAndVerificationTest extends TestCase
         $this->assertSame(1, ManualPayment::where('marketplace_order_id', $order->id)
             ->where('status', ManualPayment::STATUS_PENDING)->count());
     }
+
+    public function test_payment_on_delivery_order_is_retained_on_dashboard_for_later_payment(): void
+    {
+        $this->methods->setEnabled(PaymentMethodSettings::PAYMENT_ON_DELIVERY, true);
+        $this->seedCart();
+
+        $this->actingAs($this->customer)
+            ->withSession(['marketplace_state' => 'Lagos'])
+            ->post(route('marketplace.checkout.store'), [
+                'payment_method' => PaymentMethodSettings::PAYMENT_ON_DELIVERY,
+                'delivery_type' => 'home_delivery',
+                'delivery_state' => 'Lagos',
+            ])
+            ->assertSessionHas('success', 'Order placed and saved to your dashboard. Pay by bank transfer when your goods are delivered, then submit your payment evidence for verification.');
+
+        $order = Order::firstOrFail();
+
+        $this->actingAs($this->customer)
+            ->get(route('account.dashboard'))
+            ->assertOk()
+            ->assertSee('Continue shopping on FoodChain')
+            ->assertSee('href="'.route('marketplace.shop').'"', false)
+            ->assertSee('Awaiting your bank transfer payment')
+            ->assertSee($order->order_number)
+            ->assertSee('Complete Payment')
+            ->assertSee('href="'.route('marketplace.orders.show', $order).'?bank_transfer=1"', false);
+
+        // The dashboard "Complete Payment" link opens the evidence modal.
+        $this->actingAs($this->customer)
+            ->get(route('marketplace.orders.show', $order).'?bank_transfer=1')
+            ->assertOk()
+            ->assertSee('Submit Payment on Delivery Evidence')
+            ->assertSee('1234567890')
+            ->assertSee('Submit Transfer Evidence');
+
+        // Account order detail also points back to the payment-enabled page.
+        $this->actingAs($this->customer)
+            ->get(route('account.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Complete Payment');
+
+        $this->actingAs($this->customer)
+            ->post(route('marketplace.orders.bank-transfer', $order), [
+                'transfer_reference' => 'POD-REF-100',
+            ])
+            ->assertSessionHas('payment_notification_reference');
+
+        $manualPayment = ManualPayment::firstOrFail();
+
+        $this->actingAsAdmin()
+            ->post(route('admin.manual-payments.verify', $manualPayment), [
+                'action' => 'verify',
+                'amount_confirmed' => '1',
+                'confirmed_amount' => $order->total,
+            ])
+            ->assertSessionHas('success');
+
+        $this->actingAs($this->customer)
+            ->get(route('account.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Awaiting your bank transfer payment');
+    }
 }

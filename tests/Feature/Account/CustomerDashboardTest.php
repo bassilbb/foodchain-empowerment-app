@@ -156,4 +156,49 @@ class CustomerDashboardTest extends TestCase
             ->get('/dashboard')
             ->assertRedirect(route('account.dashboard'));
     }
+
+    public function test_dashboard_shows_continue_shopping_immediately(): void
+    {
+        $user = $this->activeUser();
+
+        $this->actingAs($user)
+            ->get(route('account.dashboard'))
+            ->assertOk()
+            ->assertSee('Continue shopping on FoodChain')
+            ->assertSee('href="'.route('marketplace.shop').'"', false);
+    }
+
+    public function test_awaiting_payment_excludes_paid_and_void_orders(): void
+    {
+        $user = $this->activeUser();
+        $other = $this->activeUser();
+
+        $unpaid = $this->orderFor($user, [
+            'payment_method' => 'payment_on_delivery',
+            'payment_status' => 'pending',
+        ]);
+        $this->orderFor($user, [
+            'payment_method' => 'payment_on_delivery',
+            'payment_status' => 'paid',
+            'status' => 'confirmed',
+        ]);
+        $this->orderFor($user, [
+            'payment_method' => 'payment_on_delivery',
+            'payment_status' => 'unpaid',
+            'status' => 'cancelled',
+        ]);
+        $this->orderFor($other, [
+            'payment_method' => 'payment_on_delivery',
+            'payment_status' => 'pending',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('account.dashboard'))
+            ->assertOk()
+            ->assertViewHas('pendingPaymentOrders', function ($orders) use ($unpaid) {
+                return $orders->count() === 1 && $orders->first()->id === $unpaid->id;
+            })
+            ->assertSee('Awaiting your bank transfer payment')
+            ->assertSee('Complete Payment');
+    }
 }

@@ -557,7 +557,7 @@ class OrderService
 
                     return [
                         'success' => true,
-                        'message' => 'Order placed. Pay by bank transfer when your goods are delivered, then submit your payment evidence for verification.',
+                        'message' => 'Order placed and saved to your dashboard. Pay by bank transfer when your goods are delivered, then submit your payment evidence for verification.',
                         'order' => $order,
                         'redirect' => route('marketplace.orders.show', $order),
                     ];
